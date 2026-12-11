@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>עורך כתוביות עברית</title>
+<meta name="claude:search" content="עורך כתוביות בסגנון Aegisub לתרגום לעברית. פותחים וידאו וקובץ ASS או SRT, מתזמנים שורות על גל הקול עם אותם קיצורי מקלדת, עורכים טקסט מימין לשמאל ושומרים. מסך אפור בסגנון Windows עם וידאו משמאל, גל קול ותיבת עריכה מימין, רשימת שורות למטה, עוזר תרגום וגיבוי אוטומטי בענן.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f0f0f0,#202225);--panel:light-dark(#fff,#2a2d31);--ink:light-dark(#000,#e6e6e6);--mut:light-dark(#555,#9a9da3);--line:light-dark(#a0a0a0,#45494f);--soft:light-dark(#d9d9d9,#3a3e44);--hd:light-dark(#c8d4e3,#34414f);--sel:light-dark(#cedcf2,#2f4a6e);--act:light-dark(#b2c8ec,#3c5f8f);--cm:light-dark(#dcdcff,#34345a);--btn:light-dark(linear-gradient(#fdfdfd,#e3e3e3),linear-gradient(#3a3e44,#2e3136))}
+:root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
+body.novid .top{grid-template-columns:1fr}body.novid .vpane,body.novid .audio,body.novid .abar{display:none}body.novid main{grid-template-rows:auto minmax(0,1fr)}body.novid .edit{min-height:170px}
+body.novid .top{border-bottom:2px solid var(--line)}
+.tw{position:relative;flex:1;display:flex;min-height:52px;background:var(--panel);border:1px solid var(--line)}
+.tw #hl,.tw #txt{font:16px/1.4 Tahoma,Arial,sans-serif;padding:4px 6px;margin:0;white-space:pre-wrap;overflow-wrap:break-word;unicode-bidi:plaintext;letter-spacing:0;tab-size:4;width:100%}
+.tw #hl{position:absolute;inset:0;overflow:hidden;pointer-events:none;color:var(--ink);text-align:start}
+.tw #hl b{font-weight:700}
+.tw #txt{position:relative;background:transparent;color:transparent;caret-color:var(--ink);border:0;flex:1;min-height:0;resize:none}
+.tw #txt::selection{background:rgba(51,144,255,.35);color:transparent}
+#gloss{font-size:12px}#gloss button{min-height:20px;height:20px;padding:0 6px;border:1px solid #c9b46a;background:#fff8d8;border-radius:10px}
+tr.ut td.n{background:#ffd9a8!important}
+#prog{color:#2a6a2a}
+td.n{cursor:pointer;user-select:none}td.n:hover{background:#ffe08a!important}
+#rows tr:hover td{filter:brightness(.97)}
+#rows{user-select:none}
+button{transition:background .1s,border-color .1s}
+#tbar button:hover,.row button:hover{background:#e5f1fb;border-color:#0078d7}
+#tbar button:active,.row button:active{background:#cce4f7}
+dialog{border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+input,select,textarea{border-radius:2px}input:focus,select:focus{outline:1px solid #0078d7;outline-offset:-1px}
+.tw:focus-within{border-color:#0078d7;box-shadow:0 0 0 1px #0078d7 inset}
+/* ===== themes ===== */
+#tbar button:hover,.row button:hover,.edit button:hover,.abar button:hover,.vbar button:hover{background:light-dark(#e5f1fb,#2c3e52)}
+#gloss button{background:light-dark(#fff8d8,#3d3820);color:var(--ink)}
+body.t-modern{--bg:light-dark(#eef1f6,#0f1216);--panel:light-dark(#fff,#1a1e24);--line:light-dark(#e2e6ee,#2a3039);--soft:light-dark(#f4f6fa,#21262e);--act:light-dark(#e3ecff,#1f3358);--btn:light-dark(#fff,#232931);--acc:#2f6bff;font:13.5px/1.45 "Segoe UI Variable","Segoe UI",Rubik,Arial,sans-serif}
+body.t-modern .mbar{background:light-dark(#111827,#0a0c10);color:#e8ecf3;border:0;padding:4px 12px}
+body.t-modern .mbar nav button{color:#e8ecf3;background:transparent;border:0;border-radius:6px;padding:3px 10px}
+body.t-modern .mbar nav button:hover{background:rgba(255,255,255,.12)}
+body.t-modern .status{color:#aab3c2}
+body.t-modern #tbar{background:light-dark(#111827,#0a0c10);padding:4px 10px 8px;gap:2px;border:0}
+body.t-modern #tbar button{border:0;background:rgba(255,255,255,.92);width:30px;height:30px;border-radius:8px;margin:0 1px}
+body.t-modern #tbar button:hover{background:#fff;box-shadow:0 0 0 2px var(--acc)}
+body.t-modern #tbar i{width:10px}
+body.t-modern main{padding:10px;gap:10px;background:var(--bg)}
+body.t-modern .top,body.t-modern .gridw{background:var(--panel);border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.08),0 6px 20px rgba(0,0,0,.05);overflow:hidden;border:0}
+body.t-modern .edit{background:var(--panel);padding:12px;gap:8px}
+body.t-modern button{border-radius:999px;background:var(--btn);border:1px solid var(--line);padding:0 10px}
+body.t-modern .row button:hover,body.t-modern .edit button:hover{border-color:var(--acc);background:var(--act)}
+body.t-modern input,body.t-modern select{border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);padding:3px 8px;min-height:28px}
+body.t-modern .tw{border-radius:12px;border:1px solid var(--line);background:var(--soft)}
+body.t-modern .tw:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px light-dark(#d6e2ff,#1f3358)}
+body.t-modern th{background:var(--panel)!important;border:0;border-bottom:2px solid var(--line);padding:8px;font-weight:600;color:var(--mut);text-align:left}
+body.t-modern td{height:30px;line-height:29px;padding:0 8px;border:0;border-bottom:1px solid var(--soft)}
+body.t-modern td.n{background:transparent;color:var(--mut)}
+body.t-modern tr.cm td{background:light-dark(#f3f0ff,#25213a)}
+body.t-modern tr.sl td,body.t-modern tr.ac td,body.t-modern tr.sl td.n,body.t-modern tr.ac td.n{background:var(--act)!important}
+body.t-modern tr.ac td{border-top:0;border-bottom:1px solid var(--soft)}
+body.t-modern tr.ac td:first-child{box-shadow:inset 4px 0 0 var(--acc)}
+body.t-modern tr.ut td.n{background:transparent!important;color:#e07a1f;font-weight:700}
+body.t-modern dialog{border-radius:16px;border:0;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+body.t-modern .df .p{background:var(--acc);border-color:var(--acc);color:#fff}body.t-studio{--bg:light-dark(#efeae4,#1c1a19);--panel:light-dark(#fbf8f4,#252220);--line:light-dark(#cfc6bb,#3d3834);--soft:light-dark(#e4ddd4,#2e2a27);--act:light-dark(#f6d9b8,#5a3d20);--btn:light-dark(#fbf8f4,#2e2a27);font:14px/1.45 Rubik,"Segoe UI",Arial,sans-serif}
+body.t-studio button{border-radius:4px;background:var(--btn);border-color:var(--line)}
+body.t-studio #tbar{padding:4px 6px;gap:3px}
+body.t-studio #tbar button{width:32px;height:32px}
+body.t-studio th{background:light-dark(#3a332d,#3a332d)!important;color:#f5ede3;border-color:#4a423b;padding:4px 6px}
+body.t-studio td{height:26px;line-height:25px;font-size:14px;border-bottom:1px solid var(--soft);border-right:0}
+body.t-studio td.n{background:var(--soft)}
+body.t-studio tr.sl td,body.t-studio tr.ac td,body.t-studio tr.sl td.n,body.t-studio tr.ac td.n{background:var(--act)!important}
+body.t-studio tr.ac td{border-top:0;border-bottom:0}
+body.t-studio tr.ac td:first-child{box-shadow:inset 4px 0 0 #e07a1f}
+body.t-studio .tw #hl,body.t-studio .tw #txt{font-size:19px}
+body.t-studio .df .p{background:#e07a1f;border-color:#e07a1f}
+button{color:var(--ink)}
+.mbar nav button{color:var(--ink)}
+:root[data-mode=dark] .tg button img,:root[data-mode=dark] .abar button img,:root[data-mode=dark] .vbar button img{filter:invert(1) hue-rotate(180deg) brightness(1.1)}
+:root[data-mode=dark] #tbar button{background:light-dark(transparent,#3a3f47)}
+:root[data-mode=dark] body.t-modern #tbar button{background:#e9edf3}
+:root[data-mode=dark] th{color:#e8ecf3}
+#trAll:hover{filter:brightness(1.1)}
+body.t-studio .mbar{background:light-dark(#3a332d,#141210);border:0}body.t-studio .mbar nav button{color:#f5ede3;background:transparent;border:0}body.t-studio .mbar nav button:hover{background:rgba(255,255,255,.12)}body.t-studio .status{color:#cbbfb1}
+body.t-studio #trAll{background:#e07a1f!important}
+body.t-studio .edit{background:var(--panel);padding:8px}
+body.t-studio input,body.t-studio select{border-radius:4px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:26px}
+body.t-studio .tw{border-radius:6px}
+body.t-studio .tw:focus-within{border-color:#e07a1f;box-shadow:0 0 0 2px light-dark(#f6d9b8,#5a3d20)}
+body.t-modern .mbar nav button,body.t-modern .status{color:#e8ecf3}.setg{display:grid;gap:14px}.setg h4{margin:0 0 6px}.opts{display:flex;gap:8px;flex-wrap:wrap}.opts button{flex:1 1 120px;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:2px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font-size:13px}.opts button.on{border-color:#3b6cf6;background:var(--act)}.opts small{color:var(--mut)}*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.35 Tahoma,"Segoe UI",Arial,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+button,select,input,textarea{font:inherit;color:inherit}
+button{background:var(--btn);border:1px solid var(--line);border-radius:3px;padding:2px 7px;cursor:pointer;min-height:26px}
+button:hover{border-color:#3c7fb1}
+button.on{background:var(--act);border-color:#3c7fb1}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,canvas:focus-visible,tbody:focus-visible{outline:2px solid #3c7fb1;outline-offset:-1px}
+input,select{background:var(--panel);border:1px solid var(--line);border-radius:2px;padding:2px 4px;min-height:26px}
+.mbar{direction:ltr;display:flex;align-items:center;background:var(--bg);border-bottom:1px solid var(--soft);padding:0 4px;flex-wrap:wrap}
+.menu{position:relative}
+.menu>button{border:0;background:none;min-height:24px;padding:2px 9px;border-radius:0}
+.menu>button:hover,.menu.open>button{background:var(--sel)}
+.drop{display:none;position:absolute;top:100%;inset-inline-start:0;background:var(--panel);border:1px solid var(--line);box-shadow:2px 3px 8px #0004;padding:2px;z-index:50;min-width:250px}
+.menu.open .drop{display:block}
+.drop button{display:flex;justify-content:space-between;gap:18px;width:100%;border:0;background:none;text-align:start;border-radius:0;min-height:24px}
+.drop button:hover{background:var(--sel)}
+.drop hr{border:0;border-top:1px solid var(--soft);margin:2px 0}
+.drop kbd{color:var(--mut);font:12px Tahoma,sans-serif;direction:ltr}
+.status{margin-inline-start:auto;color:var(--mut);font-size:12px;display:flex;gap:8px;align-items:center;padding:2px 4px}
+.status b{color:#2a8a3c;font-weight:400}
+#install{display:none;background:#2f6fb5;color:#fff;border:0}
+.tbar{display:flex;gap:1px;padding:2px 4px;border-bottom:1px solid var(--line);flex-wrap:wrap;direction:rtl}
+.tbar button{min-width:28px;height:26px;padding:0 5px;border-color:transparent;background:none;font-size:14px}
+.tbar button:hover{border-color:var(--line);background:var(--btn)}
+.tbar i{width:1px;background:var(--line);margin:3px 4px}
+main{flex:1;display:grid;grid-template-rows:minmax(0,64fr) minmax(0,36fr);direction:ltr}
+.top{display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);border-bottom:3px double var(--line)}
+.vpane{display:flex;flex-direction:column;border-right:3px double var(--line)}
+#vwrap{position:relative;flex:1;background:#000;overflow:hidden}
+video{width:100%;height:100%;object-fit:contain;display:block}
+#subs{position:absolute;pointer-events:none}
+.ap{position:absolute;inset:0;display:flex;flex-direction:column}
+.ap>div{white-space:pre-wrap;unicode-bidi:plaintext;line-height:1.18}
+#vhint{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#ccc;gap:10px;text-align:center;direction:rtl;padding:16px;font-size:14px}
+#vhint button{background:#2f6fb5;color:#fff;border:0;padding:6px 18px;font-size:14px;border-radius:4px}
+#vhint small{color:#888}
+.lbl{display:flex;flex-direction:column;gap:1px;font-size:11px;color:var(--mut)}
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--line);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:#2f6fb5;margin-top:-4px}
+.vsl input[type=range]::-webkit-slider-runnable-track{width:4px;height:auto}
+.vsl input[type=range]::-webkit-slider-thumb{margin-top:0;margin-left:-4px}
+.tbar svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+#vslider{width:100%;direction:ltr;margin:0;accent-color:#3c7fb1;height:16px}
+.vbar{display:flex;gap:3px;align-items:center;padding:2px 4px;direction:ltr;flex-wrap:wrap}
+.vbar button{min-width:28px;padding:0 4px}
+.vbar .t{font:12px Tahoma;background:var(--panel);border:1px solid var(--line);padding:3px 6px;direction:ltr;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vbar .rel{color:var(--mut);font-size:12px;white-space:nowrap}
+.rpane{display:flex;flex-direction:column}
+.audio{display:grid;grid-template-columns:auto minmax(0,1fr);flex:1;min-height:110px;border-bottom:1px solid var(--line)}
+.vsl{display:flex;gap:2px;padding:4px 2px;background:var(--bg)}
+.vsl input{writing-mode:vertical-lr;direction:rtl;width:18px;accent-color:#3c7fb1}
+.awrap{display:flex;flex-direction:column}
+#wave{flex:1;width:100%;display:block;cursor:default;background:#000;outline:none}
+#hsl{width:100%;direction:ltr;margin:0;height:14px;accent-color:#3c7fb1}
+.abar{display:flex;gap:2px;align-items:center;padding:2px 4px;direction:ltr;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.abar button{min-width:28px;padding:0 4px;font-size:13px}
+.abar i{width:1px;height:20px;background:var(--line);margin:0 3px}
+.abar .msg{color:var(--mut);font-size:12px;margin-left:auto;direction:rtl}
+.edit{padding:4px 6px;direction:rtl;display:flex;flex-direction:column;gap:3px}
+.row{display:flex;gap:3px;flex-wrap:wrap;align-items:center}
+.row .tm{width:92px;direction:ltr;text-align:center;font-variant-numeric:tabular-nums}
+.row .mg{width:46px;direction:ltr;text-align:center}
+.row .ly{width:46px;direction:ltr}
+.row label{display:flex;gap:3px;align-items:center}
+.row .tg button{min-width:26px;padding:0 5px}
+.row .cnt{min-width:34px;text-align:center;border:1px solid var(--line);background:var(--panel);padding:3px 4px;font-variant-numeric:tabular-nums}
+.row .cnt.hi{background:#f6c4c4;color:#000}
+#orig{font-size:13px;background:var(--bg);border:1px solid var(--line);padding:3px 6px;display:none;unicode-bidi:plaintext;white-space:pre-wrap;max-height:58px;overflow:auto}
+#txt{width:100%;flex:1;min-height:52px;resize:none;background:var(--panel);border:1px solid var(--line);padding:4px 6px;font:16px/1.4 Tahoma,Arial,sans-serif;unicode-bidi:plaintext}
+/* Aegisub default colours (default_config.json) */
+body{font:12px/1.3 "Segoe UI",Tahoma,Arial,sans-serif;background:light-dark(#f0f0f0,#202225)}
+.gridw{overflow:auto;direction:ltr;background:light-dark(#fff,#1d1f22)}
+table{font-size:12px}
+th{background:light-dark(#a5cfe7,#30485f)!important;border:1px solid light-dark(#bebebe,#45494f);font-weight:400;text-align:left;padding:1px 4px;height:17px}
+td{border:0;border-right:1px solid light-dark(#bebebe,#45494f);border-bottom:1px solid light-dark(#bebebe,#3a3d42);padding:0 4px;height:15px;line-height:14px;text-align:left}
+td.n{background:light-dark(#a5cfe7,#30485f);color:var(--ink);text-align:center}
+tbody tr:nth-child(even){background:none}
+tr.vis td{background:light-dark(#fffdea,#3a3826)}
+tr.cm td{background:light-dark(#d8def5,#34345a)}
+tr.sl td{background:light-dark(#ceffe7,#2d5a3f)!important}
+tr.sl.cm td{background:light-dark(#d3eeee,#2f4f55)!important}
+tr.ac td{background:light-dark(#ceffe7,#2d5a3f)!important;border-top:1px solid #ff5bef;border-bottom:1px solid #ff5bef}
+tr.sl td.n,tr.ac td.n{background:light-dark(#c4ecc9,#2f5a38)!important;font-weight:400}
+td.x{text-align:left;unicode-bidi:plaintext;direction:ltr}
+tr.ov td.st{color:#f00}
+.audio{grid-template-columns:minmax(0,1fr) auto}
+.vsl{order:2;background:var(--bg)}
+#origWrap{display:none;flex-direction:column;gap:3px;flex:1}
+#origWrap .ob{flex:1;min-height:44px;background:var(--panel);border:1px solid var(--line);padding:4px 6px;unicode-bidi:plaintext;white-space:pre-wrap;overflow:auto;font:16px/1.4 Tahoma,Arial,sans-serif}
+.edit button,.abar button,.vbar button{min-height:22px;height:22px;min-width:22px;padding:0 3px;border-radius:2px;background:none;border-color:transparent;display:inline-flex;align-items:center;justify-content:center}
+.edit button:hover,.abar button:hover,.vbar button:hover{border-color:#7eb4ea;background:#e5f1fb}
+.abar button.on,.vbar button.on{background:#cce4f7;border-color:#005499}
+.edit .row>button,#origWrap button{border-color:var(--line);background:var(--btn);padding:0 8px}
+.tbar{direction:ltr;background:var(--bg)}
+.tbar button{height:24px;min-width:24px;padding:0 3px}
+.tbar img,.abar img,.vbar img,.edit img{display:block;image-rendering:auto}
+table{border-collapse:collapse;width:100%;font-size:12px}
+th{position:sticky;top:0;background:var(--hd);font-weight:400;padding:2px 5px;border:1px solid var(--line);white-space:nowrap;text-align:center;z-index:1}
+td{padding:1px 5px;border:1px solid var(--soft);white-space:nowrap;font-variant-numeric:tabular-nums;text-align:center}
+td.x{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:0;unicode-bidi:plaintext;text-align:right;width:100%;direction:rtl}
+td.n{background:var(--hd);color:var(--mut)}
+td.s,td.a,td.e{text-align:left}
+tbody{outline:none}
+tr.cm td{background:var(--cm)}
+tr.sl td{background:var(--sel)}
+tr.ac td{background:var(--act)}
+tr.ac td.n{font-weight:700;color:var(--ink)}
+tr.ov td.st{color:#c00}
+dialog{border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);padding:0;max-width:min(720px,95vw);width:100%;box-shadow:0 8px 30px #0006}
+dialog::backdrop{background:#0005}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:var(--hd);font-weight:700}
+.db{padding:10px;display:flex;flex-direction:column;gap:8px;max-height:72vh;overflow:auto}
+.df{display:flex;gap:6px;justify-content:flex-start;padding:8px 10px;border-top:1px solid var(--soft)}
+.df .p{background:#2f6fb5;color:#fff;border-color:#2f6fb5}
+fieldset{border:1px solid var(--line);padding:6px 8px;margin:0}
+legend{padding:0 4px}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}
+.fg label{display:flex;flex-direction:column;gap:2px;color:var(--mut)}
+.fg input[type=color]{padding:1px;height:28px}
+.sm{display:grid;grid-template-columns:200px 1fr;gap:8px}
+.slist{border:1px solid var(--line);background:var(--panel);height:300px;overflow:auto;display:flex;flex-direction:column}
+.slist button{border:0;background:none;text-align:start;border-radius:0;min-height:22px}
+.slist button.on{background:var(--act)}
+.pl{display:flex;flex-direction:column;gap:4px}
+.pl button{display:flex;justify-content:space-between;text-align:start}
+.pl small{color:var(--mut)}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:3px 14px}
+.keys kbd{direction:ltr;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:0 6px;font:12px Tahoma,sans-serif}
+.ta .box{background:var(--panel);border:1px solid var(--line);padding:6px 8px;min-height:44px;unicode-bidi:plaintext;white-space:pre-wrap;font-size:15px}
+.ta textarea{width:100%;min-height:70px;font:15px Tahoma,Arial;background:var(--panel);border:1px solid var(--line);padding:6px 8px;unicode-bidi:plaintext}
+#ctx{position:fixed;display:none;background:var(--panel);border:1px solid var(--line);box-shadow:2px 3px 8px #0004;padding:2px;z-index:60;min-width:220px}
+#ctx button{display:block;width:100%;border:0;background:none;text-align:start;border-radius:0;min-height:24px}
+#ctx button:hover{background:var(--sel)}
+#ctx hr{border:0;border-top:1px solid var(--soft);margin:2px 0}
+#toast{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:6px 14px;border-radius:4px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:99}
+#toast.on{opacity:1}
+@media(max-width:900px){body{overflow:auto}main{grid-template-rows:auto auto}.top{grid-template-columns:1fr}#vwrap{min-height:220px}.audio{height:170px;flex:none}.gridw{max-height:55vh}.sm{grid-template-columns:1fr}.slist{height:120px}}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="mbar"><nav id="nav" style="display:flex;flex-wrap:wrap"></nav><button data-a="aiBatch" id="trAll" style="margin-inline-start:12px;background:#2f6bff;color:#fff;border:0;border-radius:4px;padding:2px 12px;font-weight:700">✨ תרגם את כל הפרק</button><div class="status"><span id="selc" style="color:#a0309a;font-weight:700"></span><span id="prog"></span><span id="cloud">גיבוי בענן: מתחבר…</span><button id="install">התקן כאפליקציה</button></div></div>
+<div class="tbar" id="tbar"></div>
+<main>
+ <div class="top">
+  <section class="vpane" aria-label="וידאו">
+   <div id="vwrap"><video id="vid" playsinline></video><div id="subs"></div>
+    <div id="vhint"><div>אין וידאו פתוח</div><button data-a="openVideo">פתח וידאו…</button><small>הווידאו נשאר רק במחשב שלך</small></div></div>
+   <input type="range" id="vslider" min="0" max="10000" value="0" aria-label="מיקום בווידאו">
+   <div class="vbar"><button data-a="vPlay" data-ico="button_play" title="נגן">▶</button><button data-a="vPlayLine" data-ico="button_playline" title="נגן שורה נוכחית">▶|</button><button data-a="vStop" data-ico="button_pause" title="עצור">■</button><button id="vAuto" class="on" data-ico="toggle_video_autoscroll" title="גלילה אוטומטית של הווידאו לשורה">⇵</button>
+    <span class="t" id="vt">0:00:00.000 - 0</span><span class="rel" id="vrel">+0ms; -0ms</span>
+    <select id="vzoom" aria-label="זום וידאו" style="margin-left:auto"><option value="fit">התאם לחלון</option><option value="0.5">50%</option><option value="1">100%</option></select></div>
+  </section>
+  <div class="rpane">
+   <div class="audio" aria-label="אודיו">
+    <div class="vsl"><input type="range" id="vzm" min="1" max="10" value="3" step="0.5" title="זום אנכי" aria-label="זום אנכי"><input type="range" id="vol" min="0" max="100" value="80" title="עוצמת קול" aria-label="עוצמת קול"></div>
+    <div class="awrap"><canvas id="wave" tabindex="0" aria-label="גל קול"></canvas><input type="range" id="hsl" min="0" max="10000" value="0" aria-label="גלילת גל הקול"></div>
+   </div>
+   <div class="abar" id="abar"></div>
+   <section class="edit" aria-label="עריכת שורה">
+    <div class="row"><label><input type="checkbox" id="eCom">הערה</label><select id="eStyle" aria-label="סגנון" style="width:150px"></select><button data-a="styles">עריכה</button><input id="eActor" list="actors" placeholder="דמות" style="flex:1"><datalist id="actors"></datalist><input id="eEff" placeholder="אפקט" style="flex:1"><span class="cnt" id="eCnt" title="אורך השורה הארוכה">0</span></div>
+    <div class="row"><input class="ly" id="eLayer" type="number" min="0" title="שכבה" aria-label="שכבה"><input class="tm" id="eStart" title="זמן התחלה" aria-label="התחלה"><input class="tm" id="eEnd" title="זמן סיום" aria-label="סיום"><input class="tm" id="eDur" title="משך" aria-label="משך"><input class="mg" id="eML" title="שוליים שמאליים" aria-label="שוליים שמאליים"><input class="mg" id="eMR" title="שוליים ימניים" aria-label="שוליים ימניים"><input class="mg" id="eMV" title="שוליים אנכיים" aria-label="שוליים אנכיים">
+
+     <span class="row tg" style="direction:ltr"><button data-tag="b" data-ico="button_bold" title="מודגש"><b>B</b></button><button data-tag="i" data-ico="button_italics" title="נטוי"><i>I</i></button><button data-tag="u" data-ico="button_underline" title="קו תחתון"><u>U</u></button><button data-tag="s" data-ico="button_strikeout" title="קו חוצה"><s>S</s></button><button data-a="fnTag" title="שנה גופן">גופן</button><button data-a="c1" title="צבע טקסט"><span style="display:inline-block;width:10px;height:10px;border:1px solid #666;background:#ffffff;margin-inline-end:3px"></span>טקסט</button><button data-a="c2" title="צבע קריוקי"><span style="display:inline-block;width:10px;height:10px;border:1px solid #666;background:#ff0000;margin-inline-end:3px"></span>קריוקי</button><button data-a="c3" title="צבע מסגרת"><span style="display:inline-block;width:10px;height:10px;border:1px solid #666;background:#000000;margin-inline-end:3px"></span>מסגרת</button><button data-a="c4" title="צבע צל"><span style="display:inline-block;width:10px;height:10px;border:1px solid #666;background:#555555;margin-inline-end:3px"></span>צל</button><button data-a="commit" data-ico="button_audio_commit" title="אשר (Enter)">✔</button></span>
+     <label><input type="radio" name="tmode" checked>זמן</label><label style="color:var(--mut)"><input type="radio" name="tmode" disabled>פריים</label>
+     <label><input type="checkbox" id="eShowOrig">הצג מקור</label><button data-a="aiLine" id="aiBtn" title="הצעת תרגום מ-Claude (Ctrl+K)" style="border-color:var(--line);background:var(--btn);padding:0 8px">✨ הצע תרגום</button></div>
+    <div class="tw"><div id="hl" aria-hidden="true"></div><textarea id="txt" lang="he" spellcheck="true" aria-label="טקסט השורה"></textarea></div>
+    <div class="row" id="gloss"></div>
+    <div id="origWrap"><div class="ob" id="orig"></div><div class="row"><button data-a="revert">שחזר</button><button data-a="clearLine">נקה</button><button data-a="clearTextOnly">נקה טקסט</button><button data-a="insOrig">הכנס מקור</button></div></div>
+   </section>
+  </div>
+ </div>
+ <div class="gridw"><table><thead><tr id="ghead"></tr></thead><tbody id="rows" tabindex="0"></tbody></table></div>
+</main>
+
+<input type="file" id="fSub" accept=".ass,.ssa,.srt,.mkv,.mks" hidden>
+<input type="file" id="fVid" accept="video/*,audio/*,.mkv" hidden>
+<input type="file" id="fAud" accept="audio/*,video/*" hidden>
+<input type="color" id="colPick" hidden>
+<div id="ctx"></div>
+<dialog id="dlg"><div class="dh"><span id="dT"></span><button data-close aria-label="סגור">✕</button></div><div class="db" id="dB"></div><div class="df" id="dF"></div></dialog>
+<div id="toast" role="status"></div>
+
+<script src="icons.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const HEB=/[\u0590-\u05FF]/,RLM='\u200F';
+const SF=['Name','Fontname','Fontsize','PrimaryColour','SecondaryColour','OutlineColour','BackColour','Bold','Italic','Underline','StrikeOut','ScaleX','ScaleY','Spacing','Angle','BorderStyle','Outline','Shadow','Alignment','MarginL','MarginR','MarginV','Encoding'];
+const defStyle=n=>({Name:n||'Default',Fontname:'Arial',Fontsize:'60',PrimaryColour:'&H00FFFFFF',SecondaryColour:'&H000000FF',OutlineColour:'&H00000000',BackColour:'&H80000000',Bold:'0',Italic:'0',Underline:'0',StrikeOut:'0',ScaleX:'100',ScaleY:'100',Spacing:'0',Angle:'0',BorderStyle:'1',Outline:'3',Shadow:'1',Alignment:'2',MarginL:'20',MarginR:'20',MarginV:'40',Encoding:'1'});
+let doc,act=0,selSet=new Set([0]),undo=[],redo=[],dirty=false,projId=null,projName='פרויקט חדש';
+let pend=null; // uncommitted audio timing {start,end}
+const opt={autoCommit:false,nextOnCommit:true,autoScroll:true};
+try{Object.assign(opt,JSON.parse(localStorage.getItem('heb-sub-opt')||'{}'))}catch(e){}
+const saveOpt=()=>{try{localStorage.setItem('heb-sub-opt',JSON.stringify(opt))}catch(e){}};
+
+/* ---------- time ---------- */
+const fmt=ms=>{ms=Math.max(0,Math.round(ms/10));const cs=ms%100,s=Math.floor(ms/100)%60,m=Math.floor(ms/6000)%60,h=Math.floor(ms/360000);return h+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')+'.'+String(cs).padStart(2,'0')};
+const fmt3=ms=>{ms=Math.max(0,Math.round(ms));return fmt(Math.floor(ms/10)*10).slice(0,-3)+'.'+String(ms%1000).padStart(3,'0')};
+const parseT=t=>{const m=String(t).trim().match(/^(?:(\d+):)?(\d+):(\d+)[.,](\d+)$/);if(!m)return null;const f=m[4].length>=3?+m[4].slice(0,3):+m[4].padEnd(2,'0')*10;return(((+m[1]||0)*60+ +m[2])*60+ +m[3])*1000+f};
+const srtT=ms=>{ms=Math.max(0,Math.round(ms));const p=(n,l)=>String(n).padStart(l,'0');return p(Math.floor(ms/3600000),2)+':'+p(Math.floor(ms/60000)%60,2)+':'+p(Math.floor(ms/1000)%60,2)+','+p(ms%1000,3)};
+
+/* ---------- RLM (Hebrew punctuation) ---------- */
+const stripRLM=s=>s.replace(/[\u200F\u202B\u202C]/g,'');
+const addRLM=s=>s.split('\\N').map(seg=>{if(!HEB.test(seg.replace(/\{[^}]*\}/g,'')))return seg;const m=seg.match(/^((?:\{[^}]*\})*)([\s\S]*)$/);return m[1]+RLM+m[2]+RLM}).join('\\N');
+
+/* ---------- ASS / SRT ---------- */
+const line=(s,e,t,st)=>({comment:false,layer:'0',start:s,end:e,style:st||'Default',actor:'',mL:'0',mR:'0',mV:'0',effect:'',text:t||''});
+function newDoc(){return{info:[['Title','תרגום'],['ScriptType','v4.00+'],['WrapStyle','0'],['ScaledBorderAndShadow','yes'],['YCbCr Matrix','TV.709'],['PlayResX','1920'],['PlayResY','1080']],styles:[defStyle()],lines:[],extra:''}}
+function parseASS(txt){
+ const d={info:[],styles:[],lines:[],extra:''};let sec='',sfmt=SF,efmt=null;
+ for(const raw of txt.replace(/^\uFEFF/,'').split(/\r?\n/)){
+  const l=raw.trimEnd();const h=l.match(/^\[(.+)\]$/);
+  if(h){sec=h[1].toLowerCase();if(!['script info','v4+ styles','v4 styles','events'].includes(sec))d.extra+=l+'\n';continue}
+  if(sec==='script info'){const m=l.match(/^([^:;!][^:]*):\s?(.*)$/);if(m)d.info.push([m[1],m[2]])}
+  else if(sec.includes('styles')){
+   if(/^Format:/i.test(l))sfmt=l.slice(7).split(',').map(s=>s.trim());
+   else if(/^Style:/i.test(l)){const v=l.slice(6).split(',').map(s=>s.trim());const st=defStyle();sfmt.forEach((k,i)=>{if(v[i]!==undefined)st[k]=v[i]});d.styles.push(st)}
+  }else if(sec==='events'){
+   if(/^Format:/i.test(l))efmt=l.slice(7).split(',').map(s=>s.trim());
+   else{const m=l.match(/^(Dialogue|Comment):\s?(.*)$/i);if(!m)continue;const f=efmt||['Layer','Start','End','Style','Name','MarginL','MarginR','MarginV','Effect','Text'];const p=m[2].split(',');const v=p.slice(0,f.length-1);v.push(p.slice(f.length-1).join(','));const o={};f.forEach((k,i)=>o[k]=v[i]||'');
+    d.lines.push({comment:/^c/i.test(m[1]),layer:o.Layer||'0',start:parseT(o.Start)||0,end:parseT(o.End)||0,style:o.Style||'Default',actor:o.Name||o.Actor||'',mL:o.MarginL||'0',mR:o.MarginR||'0',mV:o.MarginV||'0',effect:o.Effect||'',text:stripRLM(o.Text||'')})}
+  }else if(sec)d.extra+=raw+'\n';
+ }
+ if(!d.styles.length)d.styles.push(defStyle());
+ if(!d.info.some(x=>x[0]==='PlayResY'))d.info.push(['PlayResX','384'],['PlayResY','288']);
+ return d;
+}
+function toASS(d,rlm=true){
+ let o='[Script Info]\n; Script generated by עורך כתוביות עברית\n'+d.info.map(([k,v])=>k+': '+v).join('\n')+'\n\n[V4+ Styles]\nFormat: '+SF.join(', ')+'\n'+d.styles.map(s=>'Style: '+SF.map(k=>s[k]).join(',')).join('\n')+'\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n';
+ o+=d.lines.map(l=>(l.comment?'Comment: ':'Dialogue: ')+[l.layer,fmt(l.start),fmt(l.end),l.style,l.actor,l.mL,l.mR,l.mV,l.effect,rlm?addRLM(l.text):l.text].join(',')).join('\n')+'\n';
+ if(d.extra.trim())o+='\n'+d.extra;return o;
+}
+function parseSRT(txt){
+ const d=newDoc();
+ for(const b of txt.replace(/^\uFEFF/,'').replace(/\r/g,'').split(/\n\s*\n/)){
+  const ls=b.split('\n').filter(x=>x.trim()!=='');const i=ls.findIndex(x=>x.includes('-->'));if(i<0)continue;
+  const[a,z]=ls[i].split('-->').map(s=>parseT(s.trim().split(' ')[0]));
+  const t=stripRLM(ls.slice(i+1).join('\\N')).replace(/<(\/?)([ibu])>/gi,(m,c,k)=>'{\\'+k.toLowerCase()+(c?'0':'1')+'}').replace(/<[^>]+>/g,'');
+  d.lines.push(line(a||0,z||0,t));
+ }
+ return d;
+}
+function toSRT(d){let n=0;return d.lines.filter(l=>!l.comment).sort((a,b)=>a.start-b.start).map(l=>{
+ const t=addRLM(l.text).replace(/\{\\([ibu])([01])\}/g,(m,k,v)=>v==='1'?'<'+k+'>':'</'+k+'>').replace(/\{[^}]*\}/g,'').replace(/\\[Nn]/g,'\n').replace(/\\h/g,' ');
+ return ++n+'\n'+srtT(l.start)+' --> '+srtT(l.end)+'\n'+t+'\n'}).join('\n')}
+const plain=t=>t.replace(/\{[^}]*\}/g,'').replace(/\\[Nnh]/g,' ');
+const gridText=t=>t.replace(/\{[^}]*\}/g,'☀').replace(/\\N/g,' ↵ ');
+const cps=l=>{const d=(l.end-l.start)/1000;return d>0?Math.round(plain(l.text).replace(/[\s.,!?\-–—"'״׳:;…]/g,'').length/d):0};
+const maxLen=t=>Math.max(0,...t.replace(/\{[^}]*\}/g,'').split(/\\N/).map(s=>s.length));
+
+/* ---------- undo ---------- */
+const snap=()=>JSON.stringify({d:doc,act,sel:[...selSet]});
+function change(fn){undo.push(snap());if(undo.length>200)undo.shift();redo=[];fn();touch()}
+function restore(s){s=JSON.parse(s);doc=s.d;act=s.act;selSet=new Set(s.sel);pend=null;touch()}
+function doUndo(){if(!undo.length)return toast('אין מה לבטל');redo.push(snap());restore(undo.pop())}
+function doRedo(){if(!redo.length)return;undo.push(snap());restore(redo.pop())}
+function touch(){dirty=true;if(act>=doc.lines.length)act=Math.max(0,doc.lines.length-1);selSet=new Set([...selSet].filter(i=>i<doc.lines.length));if(!selSet.size&&doc.lines.length)selSet.add(act);renderGrid();loadEdit();drawWave();renderSubs();scheduleSave()}
+
+/* ---------- grid ---------- */
+const rows=$('#rows');
+function overlaps(){const o=new Set();const ls=doc.lines.map((l,i)=>[l,i]).filter(([l])=>!l.comment).sort((a,b)=>a[0].start-b[0].start);for(let k=1;k<ls.length;k++){const[p,pi]=ls[k-1],[c,ci]=ls[k];if(c[0]===undefined){}if(c.start<p.end&&c.layer===p.layer&&c.style===p.style){o.add(pi);o.add(ci)}}return o}
+const COLS=[['n','#',(l,i)=>i+1],['L','L',l=>esc(l.layer),l=>+l.layer],['st','התחלה',l=>fmt(l.start)],['en','סיום',l=>fmt(l.end)],['cps','CPS',l=>cps(l)],['s','סגנון',l=>esc(l.style)],['a','דמות',l=>esc(l.actor),l=>l.actor],['e','אפקט',l=>esc(l.effect),l=>l.effect],['ml','שמ\'',l=>+l.mL||'',l=>+l.mL],['mr','ימ\'',l=>+l.mR||'',l=>+l.mR],['mv','אנ\'',l=>+l.mV||'',l=>+l.mV],['o','מקור (אנגלית)',l=>esc(gridText(l.orig||'')),l=>l.orig&&l.orig!==l.text],['x','טקסט',l=>esc(gridText(l.text))]];
+let vis=COLS;
+function rowHTML(l,i,ov){const c=cps(l);const bg=c>25?'#f08080':c>17?`hsl(0,80%,${92-(c-17)*3}%)`:'';
+ return`<tr data-i="${i}" class="${i===act?'ac':selSet.has(i)?'sl':''} ${l.comment?'cm':''} ${ov.has(i)?'ov':''} ${isUT(l)?'ut':''}">${vis.map(([k,,f])=>`<td class="${k}"${k==='cps'&&bg&&i!==act?` style="background:${bg};color:#000"`:''}>${f(l,i)}</td>`).join('')}</tr>`}
+function renderGrid(){vis=COLS.filter(c=>!c[3]||doc.lines.some(c[3]));$('#ghead').innerHTML=vis.map(([k,n])=>`<th class="${k}">${n}</th>`).join('');const ov=overlaps();rows.innerHTML=doc.lines.map((l,i)=>rowHTML(l,i,ov)).join('');updProg();document.title=(dirty?'* ':'')+projName+' - עורך כתוביות עברית'}
+function refreshRows(){rows.querySelectorAll('tr').forEach(tr=>{const i=+tr.dataset.i;tr.classList.toggle('ac',i===act);tr.classList.toggle('sl',i!==act&&selSet.has(i))})}
+function setActive(i,keepSel,focusText){
+ if(!doc.lines.length)return;commitPendingAsk();
+ act=Math.max(0,Math.min(doc.lines.length-1,i));if(!keepSel)selSet=new Set([act]);else selSet.add(act);
+ refreshRows();const tr=rows.children[act];if(tr)tr.scrollIntoView({block:'nearest'});
+ loadEdit();if(opt.autoScroll)centerWave();drawWave();
+ const l=doc.lines[act];if(vid.src&&vid.paused&&l&&$('#vAuto').classList.contains('on'))vid.currentTime=l.start/1000+0.001;
+ if(focusText){txt.focus()}
+}
+let anchor=0,dragSel=false;
+document.addEventListener('mouseup',()=>dragSel=false);
+rows.addEventListener('mousedown',e=>{if(e.button===0&&!e.shiftKey)dragSel=true},true);
+rows.addEventListener('mouseover',e=>{if(!dragSel)return;const tr=e.target.closest('tr');if(!tr)return;const i=+tr.dataset.i;if(i===act)return;selSet=new Set();const[a,b]=[Math.min(anchor,i),Math.max(anchor,i)];for(let k=a;k<=b;k++)selSet.add(k);act=i;refreshRows();loadEdit();drawWave()});
+setInterval(()=>{const e=$('#selc');if(e)e.textContent=selSet.size>1?'נבחרו '+selSet.size+' שורות':''},300);
+rows.addEventListener('mousedown',e=>{const tr=e.target.closest('tr');if(!tr)return;const i=+tr.dataset.i;
+ if(e.button===2){if(!selSet.has(i)){anchor=i;setActive(i)}return}
+ if(e.shiftKey){selSet=new Set();const[a,b]=[Math.min(anchor,i),Math.max(anchor,i)];for(let k=a;k<=b;k++)selSet.add(k);act=i;refreshRows();loadEdit();drawWave()}
+ else if(e.ctrlKey||e.metaKey||e.target.closest('td.n')){if(selSet.has(i)&&selSet.size>1){selSet.delete(i);refreshRows()}else{anchor=i;setActive(i,true)}}
+ else{anchor=i;setActive(i)}});
+rows.addEventListener('dblclick',e=>{if(e.target.closest('tr'))txt.focus()});
+rows.addEventListener('contextmenu',e=>{e.preventDefault();showCtx(e.clientX,e.clientY)});
+const sorted=()=>[...selSet].sort((a,b)=>a-b);
+
+/* ---------- context menu (grid) ---------- */
+const CTX=[['הכנס לפני','insBefore'],['הכנס אחרי','insAfter'],['הכנס לפני, בזמן הווידאו','insBeforeV'],['הכנס אחרי, בזמן הווידאו','insAfterV'],0,['שכפל','dup'],['פצל בסמן (תיבת הטקסט)','split'],0,['חבר (שרשור טקסט)','joinConcat'],['חבר (השאר את הראשונה)','joinFirst'],['הפוך לרציף (שנה התחלה)','contStart'],['הפוך לרציף (שנה סוף)','contEnd'],0,['החלף מקומות','swap'],['העתק','copyLines'],['גזור','cutLines'],0,['מחק','del']];
+const ctx=$('#ctx');
+function showCtx(x,y){ctx.innerHTML=CTX.map(c=>c?`<button data-a="${c[1]}">${c[0]}</button>`:'<hr>').join('');ctx.style.display='block';const r=ctx.getBoundingClientRect();ctx.style.left=Math.min(x,innerWidth-r.width-4)+'px';ctx.style.top=Math.min(y,innerHeight-r.height-4)+'px'}
+document.addEventListener('mousedown',e=>{if(!e.target.closest('#ctx'))ctx.style.display='none'});
+
+/* ---------- edit box ---------- */
+const txt=$('#txt'),eStart=$('#eStart'),eEnd=$('#eEnd'),eDur=$('#eDur'),eStyle=$('#eStyle'),eActor=$('#eActor'),eCom=$('#eCom'),eEff=$('#eEff'),eLayer=$('#eLayer'),eML=$('#eML'),eMR=$('#eMR'),eMV=$('#eMV');
+const fields=[txt,eStart,eEnd,eDur,eStyle,eActor,eCom,eEff,eLayer,eML,eMR,eMV];
+function loadEdit(){
+ eStyle.innerHTML=doc.styles.map(s=>`<option>${esc(s.Name)}</option>`).join('');
+ $('#actors').innerHTML=[...new Set(doc.lines.map(l=>l.actor).filter(Boolean))].map(a=>`<option value="${esc(a)}">`).join('');
+ const l=doc.lines[act];fields.forEach(x=>x.disabled=!l);if(!l){txt.value='';return}
+ if(document.activeElement!==txt||txt._line!==act){txt.value=l.text.replace(/\\N/g,'\n');txt._line=act}
+ eStart.value=fmt(l.start);eEnd.value=fmt(l.end);eDur.value=fmt(l.end-l.start);eStyle.value=l.style;eActor.value=l.actor;eCom.checked=l.comment;eEff.value=l.effect;eLayer.value=l.layer;eML.value=l.mL;eMR.value=l.mR;eMV.value=l.mV;
+ updCount();showOrig();syncHL();showGloss();
+}
+txt.addEventListener('scroll',()=>{$('#hl').scrollTop=txt.scrollTop});
+function updCount(){const l=doc.lines[act];const n=l?maxLen(l.text):0;const c=$('#eCnt');c.textContent=n;c.classList.toggle('hi',n>42)}
+function showOrig(){const l=doc.lines[act],o=$('#orig'),w=$('#origWrap');if($('#eShowOrig').checked&&l){w.style.display='flex';o.textContent=l.orig!=null&&l.orig!==''?l.orig.replace(/\\N/g,'\n'):''}else w.style.display='none'}
+$('#eShowOrig').addEventListener('change',showOrig);
+const setSel=(k,v)=>{const ids=selSet.size>1&&['style','actor','effect','comment','layer'].includes(k)?sorted():[act];if(ids.every(i=>doc.lines[i][k]===v))return;change(()=>ids.forEach(i=>doc.lines[i][k]=v))};
+txt.addEventListener('input',()=>{const l=doc.lines[act];if(!l)return;const v=txt.value.replace(/\n/g,'\\N');if(l.text===v)return;
+ if(!txt._typing){undo.push(snap());redo=[];txt._typing=true}l.text=v;dirty=true;
+ const tr=rows.children[act];if(tr){tr.querySelector('.x').textContent=gridText(v);tr.querySelector('.cps').textContent=cps(l);tr.classList.toggle('ut',isUT(l))}updCount();syncHL();updProg();renderSubs();scheduleSave()});
+txt.addEventListener('blur',()=>txt._typing=false);
+txt.addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&!e.shiftKey&&!e.ctrlKey){e.preventDefault();txt._typing=false;A.commit()}
+ else if(e.key==='Enter'&&e.ctrlKey){e.preventDefault();txt._typing=false;setActive(act+1,false,true)}
+ else if(e.ctrlKey&&!e.altKey&&['b','i','u'].includes(e.key.toLowerCase())){e.preventDefault();toggleTag(e.key.toLowerCase())}});
+const tIn=(el,fn)=>el.addEventListener('change',()=>{const v=parseT(el.value);if(v==null){loadEdit();return toast('זמן לא תקין, לדוגמה 0:01:02.50')}fn(v)});
+tIn(eStart,v=>{const l=doc.lines[act];change(()=>{const d=l.end-l.start;l.start=v;if(l.end<v)l.end=v+d})});
+tIn(eEnd,v=>{const l=doc.lines[act];change(()=>{l.end=Math.max(v,l.start)})});
+tIn(eDur,v=>setSel('end',doc.lines[act].start+v));
+eStyle.addEventListener('change',()=>setSel('style',eStyle.value));eActor.addEventListener('change',()=>setSel('actor',eActor.value));eEff.addEventListener('change',()=>setSel('effect',eEff.value));
+eCom.addEventListener('change',()=>setSel('comment',eCom.checked));eLayer.addEventListener('change',()=>setSel('layer',String(Math.max(0,+eLayer.value||0))));
+[[eML,'mL'],[eMR,'mR'],[eMV,'mV']].forEach(([el,k])=>el.addEventListener('change',()=>setSel(k,String(Math.max(0,+el.value||0)))));
+function wrapTag(open,close){const a=txt.selectionStart,b=txt.selectionEnd,v=txt.value;txt.value=v.slice(0,a)+open+v.slice(a,b)+(a!==b?close:'')+v.slice(b);txt.focus();const p=a+open.length+(b-a)+(a!==b?close.length:0);txt.setSelectionRange(p,p);txt._typing=false;txt.dispatchEvent(new Event('input'));txt._typing=false}
+function toggleTag(t){const l=doc.lines[act],st=doc.styles.find(s=>s.Name===l?.style)||doc.styles[0];const before=txt.value.slice(0,txt.selectionStart);
+ const map={b:'Bold',i:'Italic',u:'Underline',s:'StrikeOut'};let on=st[map[t]]!=='0';for(const m of before.matchAll(new RegExp('\\\\'+t+'(\\d)','g')))on=m[1]!=='0';
+ if(txt.selectionStart!==txt.selectionEnd)wrapTag('{\\'+t+(on?'0':'1')+'}','{\\'+t+(on?'1':'0')+'}');else wrapTag('{\\'+t+(on?'0':'1')+'}','')}
+document.querySelectorAll('[data-tag]').forEach(b=>b.addEventListener('click',()=>toggleTag(b.dataset.tag)));
+const hex2ass=h=>'&H'+h.slice(5,7)+h.slice(3,5)+h.slice(1,3)+'&';
+const ass2css=(c,def)=>{const m=String(c||'').match(/&H([0-9a-f]{2})?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i);if(!m)return def;const a=m[1]?1-parseInt(m[1],16)/255:1;return`rgba(${parseInt(m[4],16)},${parseInt(m[3],16)},${parseInt(m[2],16)},${a.toFixed(2)})`};
+const ass2hex=c=>{const m=String(c||'').match(/&H(?:[0-9a-f]{2})?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i);return m?('#'+m[3]+m[2]+m[1]).toLowerCase():'#ffffff'};
+const hex2style=(h,a='00')=>'&H'+a+h.slice(5,7).toUpperCase()+h.slice(3,5).toUpperCase()+h.slice(1,3).toUpperCase();
+let colTarget='1';const cp=$('#colPick');
+function pickColor(n){colTarget=n;const st=doc.styles.find(s=>s.Name===doc.lines[act]?.style)||doc.styles[0];cp.value=ass2hex(st[{1:'PrimaryColour',2:'SecondaryColour',3:'OutlineColour',4:'BackColour'}[n]]);cp._a=txt.selectionStart;cp._b=txt.selectionEnd;cp.click()}
+cp.addEventListener('change',()=>{txt.focus();txt.setSelectionRange(cp._a,cp._b);wrapTag('{\\'+colTarget+'c'+hex2ass(cp.value)+'}',colTarget==='1'?'{\\1c}':'{\\'+colTarget+'c}')});
+
+/* ---------- video + subtitles ---------- */
+const vid=$('#vid'),subs=$('#subs'),vs=$('#vslider');let stopAt=null,fps=23.976;
+function vidRect(){const W=vid.clientWidth,H=vid.clientHeight,vw=vid.videoWidth||16,vh=vid.videoHeight||9;const z=$('#vzoom').value;const s=z==='fit'?Math.min(W/vw,H/vh):+z;const w=vw*s,h=vh*s;return{x:(W-w)/2,y:(H-h)/2,w,h}}
+$('#vzoom').addEventListener('change',()=>{const z=$('#vzoom').value;vid.style.objectFit=z==='fit'?'contain':'none';if(z!=='fit'){vid.style.width=vid.videoWidth*z+'px';vid.style.height=vid.videoHeight*z+'px';vid.style.margin='auto';vid.style.position='absolute';vid.style.inset='0'}else{vid.removeAttribute('style')}renderSubs()});
+function renderTags(t,st,scale){
+ let b=st.Bold!=='0',i=st.Italic!=='0',u=st.Underline!=='0',s=st.StrikeOut!=='0',col=ass2css(st.PrimaryColour,'#fff'),fs=null,fn=null,out='';
+ for(const part of t.split(/(\{[^}]*\})/)){
+  if(part.startsWith('{')){for(const m of part.matchAll(/\\(fn|fs|1c|c|b|i|u|s)([^\\}]*)/g)){const[,k,v]=m;if(k==='b')b=v!=='0';else if(k==='i')i=v!=='0';else if(k==='u')u=v!=='0';else if(k==='s')s=v!=='0';else if(k==='fs')fs=+v||null;else if(k==='fn')fn=v||null;else col=v?ass2css(v,col):ass2css(st.PrimaryColour,'#fff')}continue}
+  if(!part)continue;
+  out+=`<span style="font-weight:${b?700:400};font-style:${i?'italic':'normal'};text-decoration:${[u&&'underline',s&&'line-through'].filter(Boolean).join(' ')||'none'};color:${col}${fs?';font-size:'+fs*scale+'px':''}${fn?";font-family:'"+esc(fn)+"'":''}">${esc(part).replace(/\\N|\\n/g,'<br>').replace(/\\h/g,'&nbsp;')}</span>`;
+ }
+ return out;
+}
+function renderSubs(){
+ if(!vid.src){subs.innerHTML='';return}
+ const r=vidRect();Object.assign(subs.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'});
+ const pry=+(doc.info.find(x=>x[0]==='PlayResY')||[0,288])[1]||288,prx=+(doc.info.find(x=>x[0]==='PlayResX')||[0,384])[1]||384,scale=r.h/pry,sx=r.w/prx,t=vid.currentTime*1000;
+ const groups={};
+ doc.lines.forEach((l,idx)=>{if(l.comment||t<l.start||t>=l.end)return;const st=doc.styles.find(s=>s.Name===l.style)||doc.styles[0];let al=+st.Alignment||2;const am=l.text.match(/\\an(\d)/);if(am)al=+am[1];
+  const ow=(+st.Outline||0)*scale,oc=ass2css(st.OutlineColour,'#000'),sh=(+st.Shadow||0)*scale;
+  const ts=ow?[...Array(12)].map((_,k)=>{const a=k*Math.PI/6;return`${(Math.cos(a)*ow).toFixed(1)}px ${(Math.sin(a)*ow).toFixed(1)}px 0 ${oc}`}).join(','):'';
+  const mv=(+l.mV||+st.MarginV||0)*scale,ml=(+l.mL||+st.MarginL||0)*sx,mr=(+l.mR||+st.MarginR||0)*sx;
+  const css=`font-family:'${esc(st.Fontname)}',Arial,sans-serif;font-size:${(+st.Fontsize||20)*scale}px;text-shadow:${[ts,sh?`${sh}px ${sh}px ${sh/2}px ${ass2css(st.BackColour,'#0008')}`:''].filter(Boolean).join(',')||'none'};padding:${al>=7?mv:0}px ${mr}px ${al<=3?mv:0}px ${ml}px`;
+  (groups[al]=groups[al]||[]).push(`<div style="${css}">${renderTags(l.text,st,scale)}</div>`)});
+ subs.innerHTML=Object.entries(groups).map(([al,h])=>{al=+al;const v=al>=7?'flex-start':al>=4?'center':'flex-end',hz=[1,4,7].includes(al)?'flex-start':[3,6,9].includes(al)?'flex-end':'center';return`<div class="ap" style="justify-content:${v};align-items:${hz};text-align:${hz==='center'?'center':hz==='flex-start'?'left':'right'}">${(al>=7?h:h.reverse()).join('')}</div>`}).join('');
+}
+function tick(){const t=vid.currentTime*1000;$('#vt').textContent=fmt3(t)+' - '+Math.floor(t/1000*fps);const l=doc.lines[act];$('#vrel').textContent=l?((t-l.start>=0?'+':'')+Math.round(t-l.start)+'ms; '+(t-l.end>=0?'+':'')+Math.round(t-l.end)+'ms'):'';
+ if(vid.duration&&document.activeElement!==vs)vs.value=Math.round(vid.currentTime/vid.duration*10000);
+ if(stopAt!=null&&t>=stopAt){vid.pause();stopAt=null}
+ rows.querySelectorAll('tr').forEach(tr=>{const q=doc.lines[+tr.dataset.i];tr.classList.toggle('vis',!!q&&!q.comment&&t>=q.start&&t<q.end)});renderSubs();drawWave();if(!vid.paused)requestAnimationFrame(tick)}
+vid.addEventListener('play',()=>requestAnimationFrame(tick));
+vid.addEventListener('pause',()=>tick());
+vid.addEventListener('seeked',tick);vid.addEventListener('loadedmetadata',()=>{$('#vhint').style.display='none';tick();if(!pk)setHsl()});
+vid.addEventListener('error',()=>{if(vid.src)toast('הדפדפן לא מנגן את הקובץ הזה. נסה MP4')});
+vs.addEventListener('input',()=>{if(vid.duration)vid.currentTime=vs.value/10000*vid.duration});
+$('#vAuto').addEventListener('click',e=>e.currentTarget.classList.toggle('on'));
+$('#vol').addEventListener('input',e=>vid.volume=e.target.value/100);
+const ro=new ResizeObserver(()=>{renderSubs();sizeWave()});ro.observe($('#vwrap'));
+function playRange(a,b){if(!vid.src)return toast('פתח קודם וידאו או אודיו');if(b<=a)return;vid.currentTime=Math.max(0,a/1000);stopAt=b;vid.play().catch(()=>{})}
+$('#vwrap').addEventListener('click',()=>{if(vid.src)A.vPlay()});
+
+/* ---------- audio (waveform) ---------- */
+const cv=$('#wave'),cx=cv.getContext('2d'),hsl=$('#hsl');let pk=null,PR=200,viewStart=0,pps=120,drag=null,dur=0;
+new ResizeObserver(()=>sizeWave()).observe(cv);
+function sizeWave(){const r=cv.getBoundingClientRect();const d=devicePixelRatio||1;cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.height*d));drawWave()}
+async function loadAudio(file){
+ setMsg('טוען אודיו…');
+ try{const buf=await file.arrayBuffer();const ac=new OfflineAudioContext(1,1,16000);const ab=await ac.decodeAudioData(buf);
+  const ch=ab.getChannelData(0),ch2=ab.numberOfChannels>1?ab.getChannelData(1):null,step=ab.sampleRate/PR,n=Math.floor(ab.length/step);const mn=new Float32Array(n),mx=new Float32Array(n);
+  for(let i=0;i<n;i++){let lo=0,hi=0;const s=Math.floor(i*step),e=Math.floor((i+1)*step);for(let j=s;j<e;j++){const v=ch2?(ch[j]+ch2[j])/2:ch[j];if(v<lo)lo=v;if(v>hi)hi=v}mn[i]=lo;mx[i]=hi}
+  pk={mn,mx};dur=ab.duration*1000;setMsg('מחשב ספקטרום…');
+  await new Promise(r=>setTimeout(r,0));spec=computeSpec(ch,ab.sampleRate);setMsg('');setHsl();centerWave();drawWave();
+ }catch(e){pk=null;setMsg('לא ניתן לקרוא אודיו מהקובץ. פתח קובץ אודיו נפרד דרך אודיו › פתח אודיו');drawWave()}
+}
+let spec=null;const SN=256,SB=128,SFPS=100;
+function computeSpec(x,sr){const hop=sr/SFPS,n=Math.floor(x.length/hop),out=new Uint8Array(n*SB),re=new Float32Array(SN),im=new Float32Array(SN),win=new Float32Array(SN);
+ for(let i=0;i<SN;i++)win[i]=.5-.5*Math.cos(2*Math.PI*i/(SN-1));
+ const rev=new Uint16Array(SN);for(let i=0,j=0;i<SN;i++){rev[i]=j;let b=SN>>1;while(j&b){j^=b;b>>=1}j|=b}
+ for(let f=0;f<n;f++){const o=Math.floor(f*hop);for(let i=0;i<SN;i++){re[rev[i]]=(x[o+i]||0)*win[i];im[rev[i]]=0}
+  for(let s=2;s<=SN;s<<=1){const h=s>>1,a=-2*Math.PI/s;for(let k=0;k<h;k++){const c=Math.cos(a*k),sn=Math.sin(a*k);for(let j=k;j<SN;j+=s){const tr=c*re[j+h]-sn*im[j+h],ti=c*im[j+h]+sn*re[j+h];re[j+h]=re[j]-tr;im[j+h]=im[j]-ti;re[j]+=tr;im[j]+=ti}}}
+  for(let b=0;b<SB;b++){const m=Math.sqrt(re[b]*re[b]+im[b]*im[b]);out[f*SB+b]=Math.max(0,Math.min(255,(Math.log10(m+1e-6)+2.2)*70))}}
+ return out}
+/* Aegisub "Icy Blue" spectrum scheme (default_config.json): HSL in 0-255, value = offset + scale*t */
+function hsl255(h,s,l){h=((h%256)+256)%256/255*360;s=Math.max(0,Math.min(255,s))/255;l=Math.max(0,Math.min(255,l))/255;const c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs(h/60%2-1)),m=l-c/2;let r,g,b;[r,g,b]=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x];return[(r+m)*255,(g+m)*255,(b+m)*255]}
+const mkPal=(ho,hs,so,ss,lo,ls)=>{const p=new Uint8Array(768);for(let v=0;v<256;v++){const t=v/255,[r,g,b]=hsl255(ho+hs*t,so+ss*t,lo+ls*t);p[v*3]=r;p[v*3+1]=g;p[v*3+2]=b}return p};
+const PAL=mkPal(191,-128,127,128,0,255),PALS=mkPal(191,-128,127,128,32,192);
+opt.spectrum=opt.spectrum!==false;
+function setMsg(m){const el=$('#amsg');if(el)el.textContent=m}
+const totalMs=()=>dur||(vid.duration||0)*1000||Math.max(60000,...doc.lines.map(l=>l.end));
+function setHsl(){const w=cv.clientWidth/pps*1000;hsl.value=Math.round(viewStart/Math.max(1,totalMs()-w)*10000)}
+hsl.addEventListener('input',()=>{const w=cv.clientWidth/pps*1000;viewStart=Math.max(0,hsl.value/10000*(totalMs()-w));drawWave()});
+function centerWave(){const l=cur();if(!l)return;const w=cv.clientWidth/pps*1000;if(l.start<viewStart||l.end>viewStart+w)viewStart=Math.max(0,(l.start+l.end)/2-w/2);setHsl()}
+const cur=()=>{const l=doc.lines[act];if(!l)return null;return pend?{...l,start:pend.start,end:pend.end}:l};
+const X=ms=>(ms-viewStart)/1000*pps,T=x=>viewStart+x/pps*1000;
+function drawWave(){
+ const d=devicePixelRatio||1,W=cv.width,H=cv.height;if(!W)return;cx.setTransform(d,0,0,d,0,0);const w=W/d,h=H/d,endT=T(w);
+ cx.fillStyle='#000';cx.fillRect(0,0,w,h);
+ const useSpec=spec&&opt.spectrum;
+ if(useSpec){const img=cx.createImageData(W,H),D=img.data,nf=spec.length/SB,gain=+$('#vzm').value/3;
+  const cl=cur();
+  for(let px=0;px<W;px++){const tm=viewStart+px/d/pps*1000,f=Math.floor(tm/1000*SFPS);if(f<0||f>=nf)continue;const P=cl&&tm>=cl.start&&tm<=cl.end?PALS:PAL;
+   for(let py=0;py<H;py++){const b=Math.floor((1-py/H)*SB*.9);let v=spec[f*SB+b]*gain;v=v>255?255:v|0;const o=(py*W+px)*4;D[o]=P[v*3];D[o+1]=P[v*3+1];D[o+2]=P[v*3+2];D[o+3]=255}}
+  cx.putImageData(img,0,0)}
+ doc.lines.forEach((l,i)=>{if(i===act||l.comment||l.end<viewStart||l.start>endT)return;if(!useSpec){cx.fillStyle='rgba(90,90,140,.35)';cx.fillRect(X(l.start),0,X(l.end)-X(l.start),h)}cx.fillStyle='rgb(190,190,190)';cx.fillRect(X(l.start),0,1,h);cx.fillRect(X(l.end)-1,0,1,h)});
+ const l=cur();if(l){cx.fillStyle=useSpec?'rgba(0,0,0,0)':pend?'rgba(70,70,200,.55)':'rgba(40,40,160,.6)';cx.fillRect(X(l.start),0,X(l.end)-X(l.start),h)}
+ if(pk&&!useSpec){const vz=+$('#vzm').value*.33;for(let x=0;x<w;x++){const a=Math.floor(T(x)/1000*PR),b=Math.max(a+1,Math.floor(T(x+1)/1000*PR));let lo=0,hi=0;for(let k=a;k<b&&k<pk.mn.length;k++){if(pk.mn[k]<lo)lo=pk.mn[k];if(pk.mx[k]>hi)hi=pk.mx[k]}
+   const inSel=l&&T(x)>=l.start&&T(x)<=l.end;cx.fillStyle=inSel?'#fff':'#00c800';const y1=h/2-Math.min(1,hi*vz)*h/2,y2=h/2-Math.max(-1,lo*vz)*h/2;cx.fillRect(x,y1,1,Math.max(1,y2-y1))}}
+ else if(!pk){cx.fillStyle='#888';cx.font='13px Tahoma,sans-serif';cx.textAlign='center';cx.fillText('פתח וידאו או אודיו כדי לראות את גל הקול',w/2,h/2)}
+ cx.fillStyle='#ccc';cx.font='10px Tahoma,sans-serif';cx.textAlign='left';const stepS=pps>300?1:pps>100?2:pps>50?5:pps>25?10:30;
+ cx.fillStyle='#222';cx.fillRect(0,0,w,13);cx.fillStyle='#ccc';
+ for(let s=Math.ceil(viewStart/1000/stepS)*stepS;s*1000<endT;s+=stepS){const x=X(s*1000);cx.fillRect(x,8,1,5);cx.fillText(fmt(s*1000).replace(/^0:/,'').slice(0,-3),x+2,9)}
+ if(l){cx.fillStyle='#d80000';cx.fillRect(X(l.start)-1,0,2,h);cx.fillStyle='rgb(0,0,216)';cx.fillRect(X(l.end)-1,0,2,h);
+  cx.font='12px Tahoma,sans-serif';cx.fillStyle='#fff';cx.textAlign='left';cx.fillText(fmt(l.start),X(l.start)+4,26);cx.textAlign='right';cx.fillText(fmt(l.end),X(l.end)-4,h-6);
+  if(pend){cx.textAlign='center';cx.fillStyle='#ffd24a';cx.fillText('לא אושר — G או Enter לאישור',(X(l.start)+X(l.end))/2,h/2)}}
+ if(vid.src){cx.fillStyle='#fff';cx.fillRect(Math.round(X(vid.currentTime*1000)),0,1,h)}
+ if(hover!=null){cx.fillStyle='rgba(255,255,255,.5)';cx.fillRect(hover,0,1,h);cx.font='11px Tahoma';cx.textAlign='left';cx.fillText(fmt(T(hover)),hover+3,h-18)}
+}
+let hover=null;
+function setTimes(s,e){const l=doc.lines[act];if(!l)return;s=Math.max(0,Math.round(s/10)*10);e=Math.max(s,Math.round(e/10)*10);
+ if(opt.autoCommit){if(l.start===s&&l.end===e)return;change(()=>{l.start=s;l.end=e})}else{pend=(l.start===s&&l.end===e)?null:{start:s,end:e};drawWave()}}
+function commitPending(){const l=doc.lines[act];if(!pend||!l)return false;const p=pend;pend=null;if(l.start!==p.start||l.end!==p.end)change(()=>{l.start=p.start;l.end=p.end});return true}
+function commitPendingAsk(){if(pend)commitPending()}
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('mousedown',e=>{cv.focus();const l=cur();if(!l)return;const t=T(e.offsetX),near=6;
+ if(e.button===1){e.preventDefault();playRange(t,Math.max(t+500,l.end));return}
+ if(e.button===0&&Math.abs(X(l.start)-e.offsetX)<near)drag='s';else if((e.button===0||e.button===2)&&Math.abs(X(l.end)-e.offsetX)<near)drag='e';
+ else if(e.button===0){setTimes(t,Math.max(t,l.end));drag='s'}else if(e.button===2){setTimes(Math.min(l.start,t),t);drag='e'}});
+cv.addEventListener('mousemove',e=>{hover=e.offsetX;const l=cur();if(drag&&l){const t=T(e.offsetX);if(drag==='s')setTimes(Math.min(t,l.end),l.end);else setTimes(l.start,Math.max(t,l.start))}else{cv.style.cursor=l&&(Math.abs(X(l.start)-e.offsetX)<6||Math.abs(X(l.end)-e.offsetX)<6)?'ew-resize':'default';drawWave()}});
+cv.addEventListener('mouseleave',()=>{hover=null;drawWave()});
+window.addEventListener('mouseup',()=>{if(drag){drag=null;const l=cur();if(l&&opt.autoCommit)loadEdit()}});
+cv.addEventListener('wheel',e=>{e.preventDefault();if(e.ctrlKey){const c=T(e.offsetX);pps=Math.max(10,Math.min(1000,pps*(e.deltaY<0?1.25:0.8)));viewStart=Math.max(0,c-e.offsetX/pps*1000)}else viewStart=Math.max(0,viewStart+(e.deltaY+e.deltaX)/pps*1000*.8);setHsl();drawWave()},{passive:false});
+$('#vzm').addEventListener('input',drawWave);
+
+/* ---------- audio toolbar (Aegisub order) ---------- */
+const icoImg=(n,f)=>n&&typeof ICO!=='undefined'&&ICO[n]?`<img src="${ICO[n]}" width="16" height="16" alt="">`:f;
+const AB=[['prevLine','⏮','שורה קודמת (Z)','button_prev'],['nextLine','⏭','שורה הבאה (X)','button_next'],['playSel','▶','נגן בחירה (S)','button_playsel'],['playLine','▷','נגן שורה (R)','button_playline'],['stop','■','עצור (H)','button_stop'],0,['playBefore','⇤','500ms לפני ההתחלה (Q)','button_playfivehbefore'],['playAfter','⇥','500ms אחרי הסוף (W)','button_playfivehafter'],['playFirst','⊢','500ms ראשונים (E)','button_playfirstfiveh'],['playLast','⊣','500ms אחרונים (D)','button_playlastfiveh'],['playToEnd','↦','נגן עד הסוף (T)','button_playtoend'],0,['leadIn','◁','הוסף ריווח בהתחלה (C)','button_leadin'],['leadOut','▷','הוסף ריווח בסוף (V)','button_leadout'],0,['commit','✔','אשר (G / Enter)','button_audio_commit'],['goTo','⌖','גלול לשורה','button_audio_goto'],0,['tgAutoCommit','A','אישור אוטומטי','toggle_audio_autocommit'],['tgNext','↓','עבור לשורה הבאה אחרי אישור','toggle_audio_nextcommit'],['tgScroll','⇆','גלילה אוטומטית לשורה','toggle_audio_autoscroll'],['tgSpec','≋','מצב ספקטרום','toggle_audio_spectrum']];
+$('#abar').innerHTML=AB.map(b=>b?`<button data-a="${b[0]}" title="${b[2]}" aria-label="${b[2]}">${icoImg(b[3],b[1])}</button>`:'<i></i>').join('')+'<span class="msg" id="amsg"></span>';
+function syncToggles(){$('[data-a=tgAutoCommit]').classList.toggle('on',opt.autoCommit);$('[data-a=tgNext]').classList.toggle('on',opt.nextOnCommit);$('[data-a=tgScroll]').classList.toggle('on',opt.autoScroll);$('[data-a=tgSpec]').classList.toggle('on',opt.spectrum)}
+
+/* ---------- files ---------- */
+function pick(id){const f=$(id);f.value='';f.click()}
+$('#fSub').addEventListener('change',e=>{const f=e.target.files[0];if(f)openSub(f)});
+$('#fVid').addEventListener('change',e=>{const f=e.target.files[0];if(f)openVid(f)});
+$('#fAud').addEventListener('change',e=>{const f=e.target.files[0];if(f){showAV(true);loadAudio(f);if(!vid.src)vid.src=URL.createObjectURL(f)}});
+/* ---------- MKV subtitle extraction (Matroska / EBML) ---------- */
+function vint(b,p,isId){const f=b[p];if(f===undefined)return null;let l=1,m=0x80;while(l<=8&&!(f&m)){m>>=1;l++}if(l>8)return null;let v=isId?f:(f&(m-1)),allOnes=(f&(m-1))===m-1;for(let i=1;i<l;i++){v=v*256+b[p+i];if(b[p+i]!==255)allOnes=false}return{v,l,unknown:!isId&&allOnes}}
+function* kids(b,s,e){let p=s;while(p<e){const id=vint(b,p,true);if(!id)return;const sz=vint(b,p+id.l,false);if(!sz)return;const ds=p+id.l+sz.l,size=sz.unknown?e-ds:sz.v;yield{id:id.v,ds,size};p=ds+size}}
+const uint=(b,s,n)=>{let v=0;for(let i=0;i<n;i++)v=v*256+b[s+i];return v};
+const u8s=(b,s,n)=>new TextDecoder().decode(b.subarray(s,s+n));
+async function mkvTracks(file){
+ const rd=async(p,n)=>new Uint8Array(await file.slice(p,p+n).arrayBuffer());
+ let h=await rd(0,64);const e=vint(h,0,true);if(!e||e.v!==0x1A45DFA3)throw new Error('notmkv');const es=vint(h,e.l,false);let pos=e.l+es.l+es.v;
+ h=await rd(pos,16);const sid=vint(h,0,true);if(sid.v!==0x18538067)throw new Error('nosegment');const ss=vint(h,sid.l,false);const segStart=pos+sid.l+ss.l,segEnd=ss.unknown?file.size:Math.min(file.size,segStart+ss.v);
+ const info={scale:1e6,tracks:[],segStart,segEnd,firstCluster:null};pos=segStart;
+ while(pos<segEnd){h=await rd(pos,16);const id=vint(h,0,true);if(!id)break;const sz=vint(h,id.l,false);if(!sz)break;const ds=pos+id.l+sz.l,size=sz.unknown?segEnd-ds:sz.v;
+  if(id.v===0x1549A966){const b=await rd(ds,size);for(const k of kids(b,0,size))if(k.id===0x2AD7B1)info.scale=uint(b,k.ds,k.size)}
+  else if(id.v===0x1654AE6B){const b=await rd(ds,size);for(const t of kids(b,0,size)){if(t.id!==0xAE)continue;const tr={};for(const k of kids(b,t.ds,t.ds+t.size)){if(k.id===0xD7)tr.num=uint(b,k.ds,k.size);else if(k.id===0x83)tr.type=uint(b,k.ds,k.size);else if(k.id===0x86)tr.codec=u8s(b,k.ds,k.size);else if(k.id===0x63A2)tr.priv=u8s(b,k.ds,k.size);else if(k.id===0x536E)tr.name=u8s(b,k.ds,k.size);else if(k.id===0x22B59C)tr.lang=u8s(b,k.ds,k.size);else if(k.id===0x22B59D)tr.lang=u8s(b,k.ds,k.size)}if(tr.type===0x11)info.tracks.push(tr)}}
+  else if(id.v===0x1F43B675){if(info.firstCluster==null)info.firstCluster=pos;if(info.tracks.length)break}
+  pos=ds+size}
+ return info;
+}
+async function mkvExtract(file,info,tr,prog){
+ const rd=async(p,n)=>new Uint8Array(await file.slice(p,p+n).arrayBuffer());const ms=info.scale/1e6,ev=[];let pos=info.firstCluster??info.segStart,lastP=0;
+ while(pos<info.segEnd){let h=await rd(pos,16);const id=vint(h,0,true);if(!id)break;const sz=vint(h,id.l,false);if(!sz)break;const ds=pos+id.l+sz.l;
+  if(id.v===0x1F43B675&&!sz.unknown){const b=await rd(ds,sz.v);let ctc=0;
+   const blk=(s,n,dur)=>{const tn=vint(b,s,false);if(!tn||tn.v!==tr.num)return;const rel=((b[s+tn.l]<<8)|b[s+tn.l+1])<<16>>16;const ds2=s+tn.l+3;ev.push({t:(ctc+rel)*ms,d:dur*ms,x:u8s(b,ds2,s+n-ds2)})};
+   for(const k of kids(b,0,sz.v)){if(k.id===0xE7)ctc=uint(b,k.ds,k.size);else if(k.id===0xA3)blk(k.ds,k.size,0);else if(k.id===0xA0){let bs=null,bn=0,du=0;for(const g of kids(b,k.ds,k.ds+k.size)){if(g.id===0xA1){bs=g.ds;bn=g.size}else if(g.id===0x9B)du=uint(b,g.ds,g.size)}if(bs!=null)blk(bs,bn,du)}}
+   pos=ds+sz.v}
+  else if(sz.unknown)break;else pos=ds+sz.v;
+  const p=Math.round(pos/file.size*100);if(p!==lastP){lastP=p;prog(p);await new Promise(r=>setTimeout(r,0))}}
+ let d;
+ if(/ASS|SSA/i.test(tr.codec)){d=parseASS(tr.priv||'[Script Info]\n');d.lines=[];
+  ev.map(e=>{const p=e.x.split(',');const ro=+p[0];return{ro,e,p}}).sort((a,b)=>a.e.t-b.e.t||a.ro-b.ro).forEach(({e,p})=>{const l=line(Math.round(e.t),Math.round(e.t+e.d),stripRLM(p.slice(8).join(',')),p[2]||'Default');l.layer=p[1]||'0';l.actor=p[3]||'';l.mL=p[4]||'0';l.mR=p[5]||'0';l.mV=p[6]||'0';l.effect=p[7]||'';d.lines.push(l)})}
+ else{d=newDoc();ev.sort((a,b)=>a.t-b.t).forEach(e=>d.lines.push(line(Math.round(e.t),Math.round(e.t+(e.d||2000)),stripRLM(e.x.replace(/\r?\n/g,'\\N')).replace(/<(\/?)([ibu])>/gi,(m,c,k)=>'{\\'+k.toLowerCase()+(c?'0':'1')+'}').replace(/<[^>]+>/g,''))))}
+ return d;
+}
+async function openMkvSubs(f){
+ let info;try{info=await mkvTracks(f)}catch(e){return toast('לא הצלחתי לקרוא את הקובץ כ-MKV')}
+ const tr=info.tracks.filter(t=>/S_TEXT|ASS|SSA/i.test(t.codec||''));
+ if(!tr.length)return toast('אין בקובץ הזה כתוביות טקסט');
+ const go=async t=>{dialog('טוען כתוביות מהקובץ','<p id="mkp">קורא את הקובץ… 0%</p><p style="color:var(--mut)">בקבצים גדולים זה יכול לקחת כמה שניות.</p>',[]);
+  try{const d=await mkvExtract(f,info,t,p=>{const e=$('#mkp');if(e)e.textContent='קורא את הקובץ… '+p+'%'});dlg.close();undo.push(snap());doc=d;doc.lines.forEach(l=>l.orig=l.text);if(!doc.lines.length)doc.lines.push(line(0,5000,''));act=0;selSet=new Set([0]);pend=null;projId=null;projName=f.name.replace(/\.[^.]+$/,'');touch();toast('נטענו '+doc.lines.length+' שורות מהקובץ')}
+  catch(e){dlg.close();toast('שגיאה בקריאת הכתוביות מהקובץ')}};
+ if(tr.length===1)return go(tr[0]);
+ dialog('בחר ערוץ כתוביות',`<p>בקובץ יש כמה ערוצי כתוביות. איזה לטעון?</p><div class="pl">${tr.map((t,i)=>`<button data-t="${i}"><span>${esc(t.name||'ערוץ '+t.num)}</span><small>${esc(t.lang||'')} · ${esc((t.codec||'').replace('S_TEXT/',''))}</small></button>`).join('')}</div>`,[['ביטול',()=>{}]]);
+ $('#dB').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>go(tr[+b.dataset.t]));
+}
+async function openSub(f){if(/\.(mkv|mks|webm)$/i.test(f.name))return openMkvSubs(f);const t=await f.text();undo.push(snap());doc=/\.srt$/i.test(f.name)?parseSRT(t):parseASS(t);doc.lines.forEach(l=>l.orig=l.text);act=0;selSet=new Set([0]);pend=null;projId=null;projName=f.name.replace(/\.[^.]+$/,'');touch();toast('נפתח: '+f.name)}
+function showAV(on){document.body.classList.toggle('novid',!on);requestAnimationFrame(()=>{sizeWave();renderSubs()})}
+function openVid(f){vid.src=URL.createObjectURL(f);showAV(true);loadAudio(f);
+ if(/\.(mkv|webm)$/i.test(f.name))mkvTracks(f).then(info=>{if(info.tracks.some(t=>/S_TEXT|ASS|SSA/i.test(t.codec||'')))dialog('כתוביות בקובץ הווידאו','<p>בקובץ הזה יש כתוביות. לטעון אותן לעורך?</p><p style="color:var(--mut)">זה יחליף את הכתוביות שפתוחות עכשיו (אפשר לבטל עם Ctrl+Z).</p>',[['טען כתוביות',()=>{setTimeout(()=>openMkvSubs(f),0)},1],['לא עכשיו',()=>{}]])}).catch(()=>{})}
+document.addEventListener('dragover',e=>e.preventDefault());
+document.addEventListener('drop',e=>{e.preventDefault();for(const f of e.dataTransfer.files){if(/\.(ass|ssa|srt)$/i.test(f.name))openSub(f);else openVid(f)}});
+let downloads=null;
+async function save(name,data){
+ if(downloads){try{await downloads.save({filename:name,data});toast('נשמר: '+name);return}catch(e){try{await downloads.save({filename:name,data:new Blob([data],{type:'text/plain'})});toast('נשמר: '+name);return}catch(e2){if(e2&&/cancel|declin|abort/i.test(e2.name+e2.message))return}}}
+ if(!window.claude){const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type:'text/plain'}));a.download=name;document.body.append(a);a.click();a.remove();toast('נשמר: '+name);return}
+ try{await navigator.clipboard.writeText(data);toast('השמירה לא זמינה כאן, הטקסט הועתק')}catch(e){toast('השמירה לא זמינה כאן')}
+}
+
+/* ---------- dialogs ---------- */
+const dlg=$('#dlg');let dlgKey=null;
+function dialog(title,body,btns,onKey){$('#dT').textContent=title;$('#dB').innerHTML=body;$('#dF').innerHTML='';dlgKey=onKey||null;for(const[l,fn,p]of btns||[]){const b=document.createElement('button');b.textContent=l;if(p)b.className='p';b.onclick=()=>{if(fn()!==false)dlg.close()};$('#dF').append(b)}dlg.showModal()}
+dlg.addEventListener('click',e=>{if(e.target.closest('[data-close]'))dlg.close()});
+dlg.addEventListener('keydown',e=>{if(dlgKey)dlgKey(e)});
+dlg.addEventListener('close',()=>{dlgKey=null;loadEdit()});
+
+function stylesDlg(){
+ let cur=doc.lines[act]?.style||doc.styles[0].Name;
+ const draw=()=>{const s=doc.styles.find(x=>x.Name===cur)||doc.styles[0];cur=s.Name;
+  $('#dB').innerHTML=`<div class="sm"><div><div class="slist">${doc.styles.map(x=>`<button data-s="${esc(x.Name)}" class="${x.Name===cur?'on':''}">${esc(x.Name)}</button>`).join('')}</div><div class="row" style="margin-top:4px"><button data-new>חדש</button><button data-copy>העתק</button><button data-del>מחק</button></div></div>
+  <div style="display:flex;flex-direction:column;gap:6px"><div class="fg"><label>שם הסגנון<input id="sN" value="${esc(s.Name)}"></label></div>
+  <fieldset><legend>גופן</legend><div class="fg"><label>גופן<input id="sF" value="${esc(s.Fontname)}" list="fonts"></label><label>גודל<input id="sZ" type="number" value="${esc(s.Fontsize)}"></label><label style="flex-direction:row;align-items:center;gap:4px"><input id="sB" type="checkbox" ${s.Bold!=='0'?'checked':''}>מודגש</label><label style="flex-direction:row;align-items:center;gap:4px"><input id="sI" type="checkbox" ${s.Italic!=='0'?'checked':''}>נטוי</label><label style="flex-direction:row;align-items:center;gap:4px"><input id="sU" type="checkbox" ${s.Underline!=='0'?'checked':''}>קו תחתון</label></div></fieldset>
+  <fieldset><legend>צבעים</legend><div class="fg"><label>ראשי<input id="sC" type="color" value="${ass2hex(s.PrimaryColour)}"></label><label>משני<input id="sC2" type="color" value="${ass2hex(s.SecondaryColour)}"></label><label>מסגרת<input id="sO" type="color" value="${ass2hex(s.OutlineColour)}"></label><label>צל<input id="sK" type="color" value="${ass2hex(s.BackColour)}"></label></div></fieldset>
+  <fieldset><legend>שוליים ומיקום</legend><div class="fg"><label>שמאל<input id="sML" type="number" value="${esc(s.MarginL)}"></label><label>ימין<input id="sMR" type="number" value="${esc(s.MarginR)}"></label><label>אנכי<input id="sV" type="number" value="${esc(s.MarginV)}"></label>
+  <label>יישור<select id="sA">${[[7,'7 ↖'],[8,'8 ↑'],[9,'9 ↗'],[4,'4 ←'],[5,'5 ●'],[6,'6 →'],[1,'1 ↙'],[2,'2 ↓'],[3,'3 ↘']].map(([v,n])=>`<option value="${v}" ${+s.Alignment===v?'selected':''}>${n}</option>`).join('')}</select></label></div></fieldset>
+  <fieldset><legend>מסגרת</legend><div class="fg"><label>עובי מסגרת<input id="sW" type="number" step="0.5" value="${esc(s.Outline)}"></label><label>צל<input id="sH" type="number" step="0.5" value="${esc(s.Shadow)}"></label><label style="flex-direction:row;align-items:center;gap:4px"><input id="sBox" type="checkbox" ${s.BorderStyle==='3'?'checked':''}>תיבה אטומה</label></div></fieldset>
+  <fieldset><legend>שונות</legend><div class="fg"><label>קנה מידה X<input id="sSX" type="number" value="${esc(s.ScaleX)}"></label><label>קנה מידה Y<input id="sSY" type="number" value="${esc(s.ScaleY)}"></label><label>ריווח<input id="sSp" type="number" step="0.5" value="${esc(s.Spacing)}"></label><label>סיבוב<input id="sAn" type="number" value="${esc(s.Angle)}"></label></div></fieldset></div></div>
+  <datalist id="fonts">${['Arial','Tahoma','David','Miriam','Narkisim','Segoe UI','Gisha','Levenim MT','FrankRuehl','Times New Roman','Rubik','Assistant','Heebo'].map(f=>`<option>${f}</option>`).join('')}</datalist>`;
+  $('#dB').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{apply();cur=b.dataset.s;draw()});
+  $('#dB').querySelector('[data-new]').onclick=()=>{apply();let n='סגנון חדש',k=1;while(doc.styles.some(x=>x.Name===n))n='סגנון חדש '+ ++k;change(()=>doc.styles.push(defStyle(n)));cur=n;draw()};
+  $('#dB').querySelector('[data-copy]').onclick=()=>{apply();const s=doc.styles.find(x=>x.Name===cur);let n=s.Name+' - עותק';change(()=>doc.styles.push({...s,Name:n}));cur=n;draw()};
+  $('#dB').querySelector('[data-del]').onclick=()=>{if(doc.styles.length<2)return toast('חייב להישאר סגנון אחד');change(()=>{doc.styles=doc.styles.filter(x=>x.Name!==cur);doc.lines.forEach(l=>{if(l.style===cur)l.style=doc.styles[0].Name})});cur=doc.styles[0].Name;draw()};
+ };
+ const apply=()=>{const s=doc.styles.find(x=>x.Name===cur);if(!s||!$('#sN'))return;const n=$('#sN').value.replace(/,/g,'').trim()||s.Name;
+  const v={Name:n,Fontname:$('#sF').value||'Arial',Fontsize:$('#sZ').value||'60',PrimaryColour:hex2style($('#sC').value,s.PrimaryColour.slice(2,4)||'00'),SecondaryColour:hex2style($('#sC2').value,s.SecondaryColour.slice(2,4)||'00'),OutlineColour:hex2style($('#sO').value,s.OutlineColour.slice(2,4)||'00'),BackColour:hex2style($('#sK').value,s.BackColour.slice(2,4)||'80'),
+  Outline:$('#sW').value||'0',Shadow:$('#sH').value||'0',BorderStyle:$('#sBox').checked?'3':'1',MarginL:$('#sML').value||'0',MarginR:$('#sMR').value||'0',MarginV:$('#sV').value||'0',Alignment:$('#sA').value,Bold:$('#sB').checked?'-1':'0',Italic:$('#sI').checked?'-1':'0',Underline:$('#sU').checked?'-1':'0',ScaleX:$('#sSX').value||'100',ScaleY:$('#sSY').value||'100',Spacing:$('#sSp').value||'0',Angle:$('#sAn').value||'0'};
+  if(Object.keys(v).every(k=>String(s[k])===String(v[k])))return;change(()=>{if(n!==s.Name)doc.lines.forEach(l=>{if(l.style===s.Name)l.style=n});Object.assign(s,v)});cur=n};
+ dialog('מנהל סגנונות','',[['אישור',()=>{apply()},1],['החל',()=>{apply();draw();return false}],['ביטול',()=>{}]]);
+ draw();
+}
+function shiftDlg(){
+ dialog('הזזת זמנים',`<fieldset><legend>הזזה</legend><div class="fg"><label>זמן<input id="shS" value="0:00:01.00" style="direction:ltr"></label><label>כיוון<select id="shD"><option value="1">קדימה</option><option value="-1">אחורה</option></select></label></div></fieldset>
+ <fieldset><legend>הזז את</legend><div class="fg"><label style="flex-direction:row;gap:4px"><input type="radio" name="shW" value="all" checked>כל השורות</label><label style="flex-direction:row;gap:4px"><input type="radio" name="shW" value="sel">השורות הנבחרות</label><label style="flex-direction:row;gap:4px"><input type="radio" name="shW" value="after">מהשורה הנבחרת והלאה</label></div></fieldset>
+ <fieldset><legend>זמנים</legend><div class="fg"><label style="flex-direction:row;gap:4px"><input type="radio" name="shT" value="both" checked>התחלה וסוף</label><label style="flex-direction:row;gap:4px"><input type="radio" name="shT" value="s">התחלה בלבד</label><label style="flex-direction:row;gap:4px"><input type="radio" name="shT" value="e">סוף בלבד</label></div></fieldset>`,
+ [['אישור',()=>{const v=parseT($('#shS').value);if(v==null){toast('זמן לא תקין');return false}const d=v*+$('#shD').value,w=document.querySelector('[name=shW]:checked').value,tt=document.querySelector('[name=shT]:checked').value,first=Math.min(...selSet);
+  change(()=>doc.lines.forEach((l,i)=>{if(w==='all'||(w==='sel'&&selSet.has(i))||(w==='after'&&i>=first)){if(tt!=='e')l.start=Math.max(0,l.start+d);if(tt!=='s')l.end=Math.max(0,l.end+d)}}));toast('הזמנים הוזזו')},1],['ביטול',()=>{}]]);
+}
+function propsDlg(){
+ const g=k=>(doc.info.find(x=>x[0]===k)||[0,''])[1];
+ dialog('מאפייני הקובץ',`<div class="fg"><label>כותרת<input id="pT" value="${esc(g('Title'))}"></label><label>רוחב (PlayResX)<input id="pX" type="number" value="${esc(g('PlayResX'))}"></label><label>גובה (PlayResY)<input id="pY" type="number" value="${esc(g('PlayResY'))}"></label></div>${vid.videoWidth?`<button id="pFromV">לפי הווידאו (${vid.videoWidth}×${vid.videoHeight})</button>`:''}`,
+ [['אישור',()=>{change(()=>{const set=(k,v)=>{const e=doc.info.find(x=>x[0]===k);if(e)e[1]=v;else doc.info.push([k,v])};set('Title',$('#pT').value);set('PlayResX',$('#pX').value||'1920');set('PlayResY',$('#pY').value||'1080')})},1],['ביטול',()=>{}]]);
+ const b=$('#pFromV');if(b)b.onclick=()=>{$('#pX').value=vid.videoWidth;$('#pY').value=vid.videoHeight};
+}
+function findDlg(rep){
+ dialog(rep?'חיפוש והחלפה':'חיפוש',`<div class="fg"><label>חפש<input id="fq" value="${esc(findDlg.q||'')}"></label>${rep?`<label>החלף ב<input id="fr" value="${esc(findDlg.r||'')}"></label>`:''}</div><label style="display:flex;gap:4px"><input type="checkbox" id="fc">התאם רישיות</label>`,
+ rep?[['החלף הכל',()=>{const q=$('#fq').value,r=$('#fr').value;findDlg.q=q;findDlg.r=r;if(!q)return false;let n=0;const re=new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),$('#fc').checked?'g':'gi');change(()=>doc.lines.forEach(l=>{l.text=l.text.replace(re,()=>{n++;return r})}));toast(n+' החלפות')},1],['סגור',()=>{}]]
+ :[['מצא הבא',()=>{findDlg.q=$('#fq').value;findNext($('#fc').checked);return false},1],['סגור',()=>{}]]);
+ setTimeout(()=>$('#fq').focus(),30);
+}
+function findNext(cs){const q=findDlg.q;if(!q)return;const n=doc.lines.length;for(let k=1;k<=n;k++){const i=(act+k)%n;const t=plain(doc.lines[i].text);if(cs?t.includes(q):t.toLowerCase().includes(q.toLowerCase())){setActive(i);return}}toast('לא נמצא')}
+
+/* ---------- translation assistant ---------- */
+function taDlg(){
+ if(!doc.lines.length)return;let i=act;
+ const draw=()=>{const l=doc.lines[i];$('#dB').innerHTML=`<div class="ta"><div class="row" style="justify-content:space-between"><span>שורה ${i+1} מתוך ${doc.lines.length}</span><span style="direction:ltr">${fmt(l.start)} → ${fmt(l.end)}</span></div><div>מקור:</div><div class="box">${esc((l.orig!=null&&l.orig!==''?l.orig:l.text).replace(/\\N/g,'\n'))}</div><div>תרגום:</div><textarea id="taT" lang="he" spellcheck="true">${esc(l.text.replace(/\\N/g,'\n'))}</textarea>
+  <div class="keys" style="font-size:12px;color:var(--mut)"><kbd>Enter</kbd><span>אשר ועבור לשורה הבאה</span><kbd>Insert</kbd><span>העתק את המקור לתרגום</span><kbd>Ctrl+P</kbd><span>נגן את השורה</span><kbd>PageUp/PageDown</kbd><span>שורה קודמת / הבאה בלי לשנות</span></div></div>`;
+  const t=$('#taT');t.focus();t.setSelectionRange(t.value.length,t.value.length);setActive(i)};
+ const accept=()=>{const v=$('#taT').value.replace(/\n/g,'\\N');const l=doc.lines[i];if(l.text!==v)change(()=>l.text=v)};
+ const go=d=>{i=Math.max(0,Math.min(doc.lines.length-1,i+d));draw()};
+ dialog('עוזר תרגום','',[['אשר והבא',()=>{accept();if(i>=doc.lines.length-1){toast('זו השורה האחרונה');return}go(1);return false},1],['הכנס מקור',()=>{const l=doc.lines[i];$('#taT').value=(l.orig||l.text).replace(/\\N/g,'\n');$('#taT').focus();return false}],['נגן',()=>{const l=doc.lines[i];playRange(l.start,l.end);return false}],['סגור',()=>{accept()}]],
+ e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();accept();if(i<doc.lines.length-1)go(1);else toast('זו השורה האחרונה')}else if(e.key==='Insert'){e.preventDefault();const l=doc.lines[i];$('#taT').value=(l.orig||l.text).replace(/\\N/g,'\n')}else if(e.ctrlKey&&(e.key==='p'||e.key==='פ')){e.preventDefault();const l=doc.lines[i];playRange(l.start,l.end)}else if(e.key==='PageDown'){e.preventDefault();go(1)}else if(e.key==='PageUp'){e.preventDefault();go(-1)}});
+ draw();
+}
+function keysDlg(){
+ const k=[['Enter','אשר את השורה ועבור לבאה'],['Shift+Enter','ירידת שורה בתוך הכתובית (\\N)'],['Ctrl+Enter','עבור לשורה הבאה בלי לאשר'],['G','אשר תזמון'],['S','נגן בחירה'],['R','נגן שורה'],['Q / W','500ms לפני / אחרי'],['E / D','500ms ראשונים / אחרונים'],['T','נגן עד הסוף'],['H','עצור'],['Z / X','שורה קודמת / הבאה'],['C / V','הוסף ריווח בהתחלה / בסוף'],['Ctrl+1 / Ctrl+2','קפוץ לתחילת / סוף השורה בווידאו'],['Ctrl+3 / Ctrl+4','קבע התחלה / סוף לפי הווידאו'],['← / →','פריים קודם / הבא (כשהווידאו בפוקוס)'],['רווח','נגן / עצור וידאו'],['Ctrl+B / I / U','מודגש / נטוי / קו תחתון'],['Ctrl+Z / Ctrl+Y','בטל / בצע שוב'],['Ctrl+S','שמור ASS'],['Ctrl+O','פתח כתוביות'],['Ctrl+F / Ctrl+H','חיפוש / החלפה'],['Ctrl+Delete','מחק שורות'],['Ctrl+K','הצעת תרגום מ-Claude'],['Ctrl+J','לשורה הלא מתורגמת הבאה'],['Ctrl+G','מילון מונחים'],['F7','בדיקת איכות'],['F8','בודק איות עברית'],['קליק שמאלי בגל','קבע התחלה'],['קליק ימני בגל','קבע סוף'],['קליק אמצעי בגל','נגן מהנקודה'],['גלגלת / Ctrl+גלגלת','גלילה / זום']];
+ dialog('קיצורי מקלדת',`<div class="keys">${k.map(([a,b])=>`<kbd>${a}</kbd><span>${b}</span>`).join('')}</div><p style="color:var(--mut);margin:0">קיצורים בלי Ctrl עובדים כשלא כותבים בתיבת טקסט. הקיצורים זהים לברירת המחדל של Aegisub.</p>`,[['סגור',()=>{}]]);
+}
+
+/* ---------- cloud backup ---------- */
+let db=null,uid=null,saveTimer=null;const cloud=$('#cloud');
+function scheduleSave(){try{localStorage.setItem('heb-sub-last',JSON.stringify({d:doc,projId,projName}))}catch(e){}if(!db)return;clearTimeout(saveTimer);cloud.textContent='גיבוי בענן: ממתין…';saveTimer=setTimeout(saveCloud,3000)}
+async function saveCloud(){if(!db||!uid)return;if(!projId)projId='p'+Date.now().toString(36);
+ try{cloud.textContent='גיבוי בענן: שומר…';await db.doc('data/users/'+uid+'/projects/'+projId).set({name:projName,ass:toASS(doc,false),orig:JSON.stringify(doc.lines.map(l=>l.orig||'')),count:doc.lines.length,updated:Date.now()});dirty=false;
+  const t=new Date();cloud.innerHTML='גיבוי בענן: <b>נשמר '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')+'</b>';document.title=projName+' - עורך כתוביות עברית'}
+ catch(e){cloud.textContent='גיבוי בענן: נכשל, מנסה שוב';clearTimeout(saveTimer);saveTimer=setTimeout(saveCloud,20000)}}
+async function projectsDlg(){
+ if(!db){dialog('פרויקטים בענן','<p>הגיבוי בענן זמין רק כשמחוברים לחשבון Claude.</p>',[['סגור',()=>{}]]);return}
+ dialog('פרויקטים בענן','<p>טוען…</p>',[['סגור',()=>{}]]);
+ try{const q=await db.collection('data/users/'+uid+'/projects').orderBy('updated','desc').limit(100).get();
+  if(!q.docs.length){$('#dB').innerHTML='<p>עדיין אין פרויקטים שמורים. כל שינוי נשמר כאן אוטומטית.</p>';return}
+  $('#dB').innerHTML='<div class="pl">'+q.docs.map(s=>{const v=s.data();const d=new Date(v.updated);return`<button data-p="${esc(s.id)}"><span>${esc(v.name)}</span><small>${esc(v.count)} שורות · ${d.toLocaleDateString('he-IL')} ${d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}</small></button>`}).join('')+'</div>';
+  $('#dB').querySelectorAll('[data-p]').forEach(b=>b.onclick=async()=>{const s=await db.doc('data/users/'+uid+'/projects/'+b.dataset.p).get();if(!s.exists)return;const v=s.data();undo.push(snap());doc=parseASS(v.ass);let o=[];try{o=JSON.parse(v.orig||'[]')}catch(e){}doc.lines.forEach((l,i)=>l.orig=o[i]||'');projId=b.dataset.p;projName=v.name;act=0;selSet=new Set([0]);pend=null;dlg.close();touch();toast('נפתח: '+v.name)});
+ }catch(e){$('#dB').innerHTML='<p>לא הצלחתי לטעון את הפרויקטים. נסה שוב בעוד רגע.</p>'}
+}
+(async()=>{try{const u=await claude.use('user');db=await claude.use('db');uid=u?await u.id():null;if(!db||!uid){db=null;cloud.textContent='גיבוי בענן: לא זמין'}else{cloud.textContent='גיבוי בענן: פעיל';if(dirty)scheduleSave();loadGloss()}}catch(e){db=null;cloud.textContent='גיבוי בענן: לא זמין'}})();
+(async()=>{try{downloads=await claude.use('downloads')}catch(e){}})();
+(async()=>{try{const d=await claude.use('desktop');if(d?.install){const s=await d.install.state();const b=$('#install');if(s==='available'){b.style.display='block';b.onclick=()=>d.install.request().catch(()=>{})}else if(s==='installed'&&d.install.open){b.textContent='פתח באפליקציה';b.style.display='block';b.onclick=()=>d.install.open()}}}catch(e){}})();
+
+/* ---------- settings ---------- */
+const SET={theme:'aegisub',mode:'light',ai:'google',gkey:''};try{Object.assign(SET,JSON.parse(localStorage.getItem('heb-sub-set')||'{}'))}catch(e){}
+function applySet(){document.body.classList.remove('t-modern','t-studio');if(SET.theme!=='aegisub')document.body.classList.add('t-'+SET.theme);const cs=SET.mode==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):SET.mode;document.documentElement.dataset.mode=cs;for(const el of [document.documentElement,document.body])el.style.setProperty('color-scheme',cs,'important');try{localStorage.setItem('heb-sub-set',JSON.stringify(SET))}catch(e){}requestAnimationFrame(()=>{try{sizeWave()}catch(e){}})}
+function setDlg(){const opt=(k,v,t,s)=>`<button data-k="${k}" data-v="${v}" class="${SET[k]===v?'on':''}"><b>${t}</b><small>${s}</small></button>`;
+ dialog('הגדרות',`<div class="setg"><div><h4>עיצוב</h4><div class="opts">${opt('theme','aegisub','כמו Aegisub','בדיוק כמו התוכנה המקורית')}${opt('theme','modern','מודרני','נקי, מרווח ועגול')}${opt('theme','studio','סטודיו','טקסט גדול ונוח לעיניים, בגווני חום-כתום')}</div></div><div><h4>מצב תצוגה</h4><div class="opts">${opt('mode','light','☀ בהיר','תמיד לבן')}${opt('mode','dark','🌙 כהה','תמיד חשוך')}${opt('mode','system','🖥 לפי המחשב','משתנה לפי הגדרות Windows')}${opt('mode','system','🖥 לפי המחשב','משתנה לפי הגדרות Windows')}</div></div><div><h4>תרגום אוטומטי</h4><div class="opts">${opt('ai','google','Google Translate','חינם, בלי מפתח. תרגום פשוט')}${opt('ai','gemini','Gemini','חינם עם מפתח. תרגום חכם, איות והצעות')}${opt('ai','claude','Claude','דרך חשבון Claude')}</div><p style="margin:8px 0 4px">מפתח Gemini (מקבלים בחינם ב-aistudio.google.com):</p><input id="gk" type="password" style="width:100%" placeholder="הדבק כאן את המפתח" value="${esc(SET.gkey||'')}"></div></div>`,[['סגור',()=>{}]]);
+ $('#dB').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{SET[b.dataset.k]=b.dataset.v;applySet();$('#dB').querySelectorAll(`[data-k="${b.dataset.k}"]`).forEach(x=>x.classList.toggle('on',x===b))});$('#gk').oninput=e=>{SET.gkey=e.target.value.trim();applySet()}}
+applySet();try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(SET.mode==='system')applySet()})}catch(e){}/* ---------- translation tools ---------- */
+let aiS=null;async function getAI(){if(aiS)return aiS;for(let k=0;k<20&&!window.claude;k++)await new Promise(r=>setTimeout(r,250));try{aiS=window.claude?await claude.use('sample'):null}catch(e){aiS=null}return aiS}getAI();
+const AIP={get p(){return SET.ai||'claude'}};
+async function gtx(t,signal){const parts=t.split(/(\{[^}]*\}|\\N)/);let o='';for(const s of parts){if(!s||/^\{|^\\N$/.test(s)){o+=s;continue}const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=iw&dt=t&q='+encodeURIComponent(s),{signal});const j=await r.json();o+=j[0].map(x=>x[0]).join('')}return o}
+async function aiCall(prompt,signal){
+ if(AIP.p==='gemini'){if(!SET.gkey)throw{code:'nokey'};const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+encodeURIComponent(SET.gkey),{method:'POST',signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});const j=await r.json();if(!r.ok)throw{code:r.status===429?'rate_limited':'api',message:j.error&&j.error.message};return{text:(j.candidates?.[0]?.content?.parts||[]).map(x=>x.text||'').join('')}}
+ await getAI();if(!aiS)throw{code:'noclaude'};return aiS(prompt,{modelTier:'default',signal})}
+function aiErr(e){return e&&e.code==='nokey'?'צריך להדביק מפתח Gemini בהגדרות':e&&e.code==='noclaude'?'Claude לא זמין כאן. בחר ספק אחר בהגדרות':e&&e.code==='rate_limited'?'יותר מדי בקשות, נסה שוב בעוד רגע':e&&e.name==='TypeError'?'החיבור נחסם. ספקים חיצוניים עובדים רק בגרסת האתר הרגילה':'שגיאה: '+((e&&e.message)||'לא התקבלה תשובה')}const isUT=l=>!l.comment&&((l.orig&&plain(l.text).trim()===plain(l.orig).trim())||!plain(l.text).trim());
+let gloss=[];try{gloss=JSON.parse(localStorage.getItem('heb-sub-gloss')||'[]')}catch(e){}
+async function loadGloss(){if(!db||!uid)return;try{const s=await db.doc('data/users/'+uid+'/settings/glossary').get();if(s.exists&&!s.metadata?.fromCache){gloss=s.data().items||[];try{localStorage.setItem('heb-sub-gloss',JSON.stringify(gloss))}catch(e){}showGloss()}}catch(e){}}
+async function saveGloss(){try{localStorage.setItem('heb-sub-gloss',JSON.stringify(gloss))}catch(e){}if(db&&uid){try{await db.doc('data/users/'+uid+'/settings/glossary').set({items:gloss,updated:Date.now()})}catch(e){toast('המילון נשמר רק במחשב הזה')}}}
+function showGloss(){const el=$('#gloss');if(!el)return;const l=doc.lines[act];if(!l||!gloss.length){el.innerHTML='';return}const src=plain(l.orig||l.text).toLowerCase();
+ const hit=gloss.filter(g=>g.src&&src.includes(g.src.toLowerCase()));el.innerHTML=hit.length?'<span style="color:var(--mut)">מילון:</span>'+hit.map((g,i)=>`<button data-g="${gloss.indexOf(g)}" title="${esc(g.note||'הכנס לתרגום')}">${esc(g.src)} → <b>${esc(g.he)}</b></button>`).join(''):''}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){const g=gloss[+b.dataset.g];if(g)wrapTag(g.he,'')}});
+function glossDlg(){
+ dialog('מילון מונחים',`<p style="margin:0">שורה לכל מונח: <b>מקור = תרגום</b>. אפשר להוסיף הערה אחרי #.<br><span style="color:var(--mut)">המילון מופיע מתחת לתיבת העריכה כשהמונח מופיע בשורה, ו-Claude משתמש בו בהצעות התרגום. הוא נשמר בענן ומשותף לכל הפרויקטים שלך.</span></p>
+ <textarea id="glT" style="width:100%;min-height:260px;font:14px/1.5 Tahoma,Arial;direction:rtl;unicode-bidi:plaintext;background:var(--panel);border:1px solid var(--line);padding:6px" placeholder="Lumi = לומי&#10;Pastry = פאסטרי # שם של דמות&#10;onii-chan = אחי">${esc(gloss.map(g=>g.src+' = '+g.he+(g.note?' # '+g.note:'')).join('\n'))}</textarea>`,
+ [['שמור',()=>{gloss=$('#glT').value.split('\n').map(s=>{const[a,n]=s.split('#');const p=a.split('=');return{src:(p[0]||'').trim(),he:p.slice(1).join('=').trim(),note:(n||'').trim()}}).filter(g=>g.src&&g.he);saveGloss();showGloss();toast('המילון נשמר: '+gloss.length+' מונחים')},1],['ביטול',()=>{}]]);
+}
+const AI_RULES='You translate TV/anime subtitles into natural, fluent, spoken Hebrew for an ASS subtitle file.\nRules:\n- Keep ASS override tags like {\\i1} exactly, in the matching place.\n- Use \\N for a line break only if the source has one or the line is long (over ~42 characters).\n- Short and readable; correct gender and plural from context; keep names as in the glossary.\n- No quotes, no notes, no transliteration of the English.';
+const glossTxt=()=>gloss.length?'\nGlossary (must use these):\n'+gloss.map(g=>g.src+' = '+g.he+(g.note?' ('+g.note+')':'')).join('\n'):'';
+const srcOf=l=>(l.orig||l.text);
+async function aiLine(){
+const i=act,l=doc.lines[i];if(!l)return;
+ const ctx=[i-2,i-1,i+1,i+2].filter(k=>k>=0&&k<doc.lines.length).map(k=>(k<i?'before':'after')+': '+(doc.lines[k].actor?doc.lines[k].actor+': ':'')+srcOf(doc.lines[k])+(isUT(doc.lines[k])?'':' => '+doc.lines[k].text)).join('\n');
+ const p=AI_RULES+glossTxt()+'\n\nContext:\n'+ctx+'\n\nTranslate this line'+(l.actor?' (spoken by '+l.actor+')':'')+':\n'+srcOf(l)+'\n\nAnswer with the Hebrew line only.';
+ setMsg('');toast('מבקש הצעת תרגום…');
+ try{const r=AIP.p==='google'?{text:await gtx(srcOf(l))}:await aiCall(p);const t=r.text.trim().replace(/^["“'«]+|["”'»]+$/g,'').replace(/\r?\n/g,'\\N');if(!t)return;if(doc.lines[i]!==l)return;change(()=>l.text=t);toast('הוכנסה הצעת תרגום (Ctrl+Z לביטול)')}
+ catch(e){toast(aiErr(e))}
+}
+async function aiBatch(){
+
+ const ids=(selSet.size>1?sorted():doc.lines.map((_,i)=>i)).filter(i=>isUT(doc.lines[i]));
+ if(!ids.length)return toast('אין שורות לא מתורגמות'+(selSet.size>1?' בבחירה':''));
+ const ac=new AbortController();let done=0,stop=false;
+ dialog('תרגום אוטומטי',`<p>מתרגם ${ids.length} שורות עם Claude. כל התרגומים נכנסים לעורך, ואפשר לבדוק ולתקן אותם אחר כך.</p><p id="aiP">0 / ${ids.length}</p>`,[['עצור',()=>{stop=true;ac.abort()}]]);
+ for(let k=0;k<ids.length&&!stop;k+=20){const ch=ids.slice(k,k+20);
+  const list=ch.map(i=>({id:i,speaker:doc.lines[i].actor||undefined,text:srcOf(doc.lines[i])}));
+  const prevI=ch[0]-1,prev=prevI>=0?srcOf(doc.lines[prevI])+(isUT(doc.lines[prevI])?'':' => '+doc.lines[prevI].text):'';
+  const p=AI_RULES+glossTxt()+(prev?'\n\nPrevious line: '+prev:'')+'\n\nTranslate each item. Reply ONLY with a JSON array of {"id":number,"he":string}, same ids, same order.\n'+JSON.stringify(list);
+  try{let arr;if(AIP.p==='google'){arr=[];for(const i of ch){if(stop)break;arr.push({id:i,he:await gtx(srcOf(doc.lines[i]),ac.signal)})}}else{const r=await aiCall(p,ac.signal);const m=r.text.match(/\[[\s\S]*\]/);arr=m?JSON.parse(m[0]):[]}
+   change(()=>arr.forEach(o=>{const l=doc.lines[o.id];if(l&&ch.includes(o.id)&&typeof o.he==='string'&&o.he.trim())l.text=o.he.trim().replace(/\r?\n/g,'\\N')}));done+=ch.length;const e=$('#aiP');if(e)e.textContent=done+' / '+ids.length}
+  catch(e){if(stop)break;toast(aiErr(e));break}}
+ if(dlg.open)dlg.close();toast('תורגמו '+done+' שורות. מומלץ לעבור עליהן')
+}
+async function spellDlg(){
+
+ const ids=(selSet.size>1?sorted():doc.lines.map((_,i)=>i)).filter(i=>!doc.lines[i].comment&&HEB.test(doc.lines[i].text));
+ if(!ids.length)return toast('אין שורות בעברית לבדיקה');
+ const ac=new AbortController(),fx=[];let stop=false,done=0;
+ dialog('בודק איות עברית',`<p id="spP">בודק ${ids.length} שורות… 0%</p>`,[['עצור',()=>{stop=true;ac.abort()}]]);
+ for(let k=0;k<ids.length&&!stop;k+=40){const ch=ids.slice(k,k+40);
+  const p='You are a strict Hebrew proofreader for subtitles. Check each line for spelling mistakes, typos, wrong letters, missing/extra spaces, wrong punctuation, and clear grammar errors (gender/number agreement). Do NOT rephrase style. Keep ASS tags like {\\i1} and \\N exactly.'+glossTxt()+'\nReply ONLY with a JSON array of the lines that have errors: [{"id":number,"fixed":string,"why":string (short, in Hebrew)}]. Empty array if all correct.\n'+JSON.stringify(ch.map(i=>({id:i,text:doc.lines[i].text})));
+  try{if(AIP.p==='google')throw{message:'בודק האיות לא עובד עם Google Translate. בחר Gemini או Claude בהגדרות'};const r=await aiCall(p,ac.signal);const m=r.text.match(/\[[\s\S]*\]/);(m?JSON.parse(m[0]):[]).forEach(o=>{if(ch.includes(o.id)&&typeof o.fixed==='string'&&o.fixed.trim()&&o.fixed!==doc.lines[o.id].text)fx.push(o)})}
+  catch(e){if(!stop)toast(aiErr(e));break}
+  done+=ch.length;const e=$('#spP');if(e)e.textContent='בודק '+ids.length+' שורות… '+Math.round(done/ids.length*100)+'%'}
+ if(dlg.open)dlg.close();
+ dialog('בודק איות עברית',fx.length?`<p style="margin:0">נמצאו ${fx.length} שורות עם טעויות. לחץ "תקן" כדי להחליף, או על השורה כדי לעבור אליה.</p><div class="pl">${fx.map((o,n)=>`<div style="border:1px solid var(--line);padding:4px;margin:3px 0"><button data-sl="${o.id}" style="all:unset;cursor:pointer;display:block"><small>שורה ${o.id+1} · ${esc(o.why||'')}</small><div style="text-decoration:line-through;color:#a33">${esc(plain(doc.lines[o.id].text))}</div><div style="color:#1a6a1a">${esc(plain(o.fixed))}</div></button><button data-sf="${n}">תקן</button></div>`).join('')}</div>`:'<p>✔ לא נמצאו טעויות איות</p>',fx.length?[['תקן הכל',()=>{change(()=>fx.forEach(o=>{if(!o.ok)doc.lines[o.id].text=o.fixed}));toast('תוקנו '+fx.length+' שורות')},1],['סגור',()=>{}]]:[['סגור',()=>{}]]);
+ $('#dB').querySelectorAll('[data-sl]').forEach(b=>b.onclick=()=>setActive(+b.dataset.sl));
+ $('#dB').querySelectorAll('[data-sf]').forEach(b=>b.onclick=()=>{const o=fx[+b.dataset.sf];change(()=>doc.lines[o.id].text=o.fixed);o.ok=1;b.textContent='✔ תוקן';b.disabled=true});
+}
+function qcDlg(){
+ const iss=[],ls=doc.lines,srt=ls.map((l,i)=>[l,i]).filter(([l])=>!l.comment).sort((a,b)=>a[0].start-b[0].start);
+ const add=(i,t)=>iss.push([i,t]);
+ ls.forEach((l,i)=>{if(l.comment)return;const p=plain(l.text),c=cps(l),parts=l.text.replace(/\{[^}]*\}/g,'').split('\\N');
+  if(isUT(l))add(i,'לא מתורגמת');
+  if(c>17)add(i,'מהירה מדי לקריאה ('+c+' תווים לשנייה)');
+  if(parts.some(s=>s.length>42))add(i,'שורה ארוכה מ-42 תווים');
+  if(parts.length>2)add(i,'יותר משתי שורות');
+  if(l.end-l.start<700&&p.trim())add(i,'קצרה מדי בזמן (פחות מ-0.7 שנייה)');
+  if(/ {2,}/.test(p)||/^\s|\s$/.test(p))add(i,'רווחים מיותרים');
+  if(/ [,.!?]/.test(p))add(i,'רווח לפני סימן פיסוק');
+  if(l.orig&&!isUT(l)){const e1=plain(l.orig).trim().slice(-1),e2=p.trim().slice(-1);if('?!'.includes(e1)&&e1!==e2)add(i,'במקור יש '+e1+' בסוף ובתרגום אין');
+   const tg=s=>(s.match(/\{[^}]*\}/g)||[]).length;if(tg(l.orig)!==tg(l.text))add(i,'מספר התגיות שונה מהמקור')}
+  if(HEB.test(p)&&/[A-Za-z]{3,}/.test(p))add(i,'נשארו מילים באנגלית')});
+ for(let k=1;k<srt.length;k++){const[a,ai]=srt[k-1],[b,bi]=srt[k];if(b.start<a.end&&a.layer===b.layer)add(bi,'חופפת לשורה '+(ai+1))}
+ iss.sort((a,b)=>a[0]-b[0]);
+ dialog('בדיקת איכות',iss.length?`<p style="margin:0">${iss.length} בעיות. לחץ על בעיה כדי לעבור לשורה.</p><div class="pl">${iss.map(([i,t])=>`<button data-q="${i}"><span>שורה ${i+1}: ${esc(t)}</span><small>${esc(plain(ls[i].text).slice(0,50))}</small></button>`).join('')}</div>`:'<p>✔ לא נמצאו בעיות</p>',[['סגור',()=>{}]]);
+ $('#dB').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{setActive(+b.dataset.q);b.style.opacity=.5});
+}
+function updProg(){const el=$('#prog');if(!el)return;const n=doc.lines.filter(l=>!l.comment).length,u=doc.lines.filter(isUT).length;el.textContent=n?'מתורגמות '+(n-u)+'/'+n+' ('+Math.round((n-u)/n*100)+'%)':''}
+
+/* ---------- syntax highlight (Aegisub colours) ---------- */
+function hlHTML(t){let o='';for(const part of t.split(/(\{[^}]*\}?)/)){if(!part)continue;
+ if(part[0]==='{'){o+='<span style="color:rgb(20,50,255)">{</span>'+esc(part.slice(1).replace(/\}$/,'')).replace(/\\([a-z0-9]+)?([^\\]*)/gi,(m,tg,pr)=>'<span style="color:rgb(255,0,200)">\\</span><b style="color:rgb(90,90,90)">'+(tg||'')+'</b><span style="color:rgb(40,90,40)">'+pr+'</span>')+(part.endsWith('}')?'<span style="color:rgb(20,50,255)">}</span>':'')}
+ else o+=esc(part).replace(/\\N|\\n|\\h/g,m=>'<b style="color:rgb(160,160,160)">'+m+'</b>')}
+ return o+'\n'}
+function syncHL(){const h=$('#hl');if(!h)return;h.innerHTML=hlHTML(txt.value);h.scrollTop=txt.scrollTop}
+
+/* ---------- actions ---------- */
+const L=()=>doc.lines[act];
+const ins=(at,s,e)=>{const l=L();change(()=>{doc.lines.splice(at,0,line(s,e,'',l?l.style:'Default'));act=at;selSet=new Set([at])});txt.focus()};
+const vt=()=>Math.round((vid.currentTime||0)*100)*10;
+const A={
+ newFile:()=>{undo.push(snap());doc=newDoc();doc.lines.push(line(0,5000,''));act=0;selSet=new Set([0]);pend=null;projId=null;projName='ללא שם';touch()},
+ openSub:()=>pick('#fSub'),openVideo:()=>pick('#fVid'),openAudio:()=>pick('#fAud'),
+ closeVideo:()=>{vid.removeAttribute('src');vid.load();$('#vhint').style.display='flex';subs.innerHTML='';if(!pk)showAV(false)},
+ closeAudio:()=>{pk=null;spec=null;dur=0;drawWave();if(!vid.src)showAV(false)},
+ openSubMkv:()=>pick('#fSub'),
+ saveAss:()=>save((projName||'כתוביות')+'.ass','\uFEFF'+toASS(doc)),saveSrt:()=>save((projName||'כתוביות')+'.srt','\uFEFF'+toSRT(doc)),
+ projects:projectsDlg,props:propsDlg,
+ rename:()=>dialog('שם הפרויקט',`<input id="rn" value="${esc(projName)}" style="width:100%">`,[['אישור',()=>{projName=$('#rn').value.trim()||projName;renderGrid();scheduleSave()},1]]),
+ undo:doUndo,redo:doRedo,find:()=>findDlg(false),findNextA:()=>findNext(false),replace:()=>findDlg(true),
+ selAll:()=>{selSet=new Set(doc.lines.map((_,i)=>i));refreshRows()},
+ insBefore:()=>{const l=L();const e=l?l.start:5000;ins(act,Math.max(0,e-5000),e)},
+ insAfter:()=>{const l=L();const s=l?l.end:0;ins(l?act+1:0,s,s+5000)},
+ insBeforeV:()=>ins(act,vt(),vt()+5000),insAfterV:()=>ins(doc.lines.length?act+1:0,vt(),vt()+5000),
+ dup:()=>{const ids=sorted();change(()=>{const c=ids.map(i=>({...doc.lines[i]}));doc.lines.splice(ids[ids.length-1]+1,0,...c);act=ids[ids.length-1]+1;selSet=new Set(c.map((_,k)=>act+k))})},
+ del:()=>{if(!doc.lines.length)return;const ids=sorted();change(()=>{doc.lines=doc.lines.filter((_,i)=>!selSet.has(i));if(!doc.lines.length)doc.lines.push(line(0,5000,''));act=Math.min(ids[0],doc.lines.length-1);selSet=new Set([act])})},
+ split:()=>{const l=L();if(!l)return;const p=txt.selectionStart,v=txt.value,a=v.slice(0,p).trim(),b=v.slice(p).trim();const mid=Math.round((vid.src&&vt()>l.start&&vt()<l.end?vt():(l.start+l.end)/2)/10)*10;change(()=>{const n={...l,start:mid,text:b.replace(/\n/g,'\\N')};l.end=mid;l.text=a.replace(/\n/g,'\\N');doc.lines.splice(act+1,0,n)})},
+ joinConcat:()=>{const ids=sorted();if(ids.length<2)return toast('בחר כמה שורות');change(()=>{const f=doc.lines[ids[0]];f.text=ids.map(i=>doc.lines[i].text).join('\\N');f.start=Math.min(...ids.map(i=>doc.lines[i].start));f.end=Math.max(...ids.map(i=>doc.lines[i].end));doc.lines=doc.lines.filter((_,i)=>i===ids[0]||!selSet.has(i));act=ids[0];selSet=new Set([act])})},
+ joinFirst:()=>{const ids=sorted();if(ids.length<2)return toast('בחר כמה שורות');change(()=>{const f=doc.lines[ids[0]];f.end=Math.max(...ids.map(i=>doc.lines[i].end));doc.lines=doc.lines.filter((_,i)=>i===ids[0]||!selSet.has(i));act=ids[0];selSet=new Set([act])})},
+ contStart:()=>{const ids=sorted();change(()=>{for(let k=1;k<ids.length;k++)doc.lines[ids[k]].start=doc.lines[ids[k-1]].end})},
+ contEnd:()=>{const ids=sorted();change(()=>{for(let k=0;k<ids.length-1;k++)doc.lines[ids[k]].end=doc.lines[ids[k+1]].start})},
+ swap:()=>{const ids=sorted();if(ids.length!==2)return toast('בחר בדיוק שתי שורות');change(()=>{const[a,b]=ids;[doc.lines[a],doc.lines[b]]=[doc.lines[b],doc.lines[a]]})},
+ copyLines:async()=>{const t=sorted().map(i=>{const l=doc.lines[i];return(l.comment?'Comment: ':'Dialogue: ')+[l.layer,fmt(l.start),fmt(l.end),l.style,l.actor,l.mL,l.mR,l.mV,l.effect,l.text].join(',')}).join('\n');try{await navigator.clipboard.writeText(t);toast('הועתק')}catch(e){toast('ההעתקה לא זמינה כאן')}},
+ cutLines:async()=>{await A.copyLines();A.del()},
+ sortTime:()=>change(()=>{const c=doc.lines[act];doc.lines.sort((a,b)=>a.start-b.start);act=Math.max(0,doc.lines.indexOf(c));selSet=new Set([act])}),
+ styles:stylesDlg,shift:shiftDlg,keys:keysDlg,ta:taDlg,
+ setStartV:()=>{const l=L();if(!l||!vid.src)return;const t=vt();change(()=>{l.start=t;if(l.end<t)l.end=t})},
+ setEndV:()=>{const l=L();if(!l||!vid.src)return;const t=vt();change(()=>{l.end=Math.max(t,l.start)})},
+ goStart:()=>{const l=L();if(l&&vid.src)vid.currentTime=l.start/1000+.001},goEnd:()=>{const l=L();if(l&&vid.src)vid.currentTime=l.end/1000-.001},
+ vPlay:()=>{stopAt=null;vid.paused?vid.play().catch(()=>{}):vid.pause()},vPlayLine:()=>{const l=L();if(l)playRange(l.start,l.end)},vStop:()=>{vid.pause();stopAt=null},
+ prevLine:()=>setActive(act-1),nextLine:()=>setActive(act+1),
+ playSel:()=>{const l=cur();if(l)playRange(l.start,l.end)},playLine:()=>{const l=L();if(l)playRange(l.start,l.end)},
+ pauseToggle:()=>{if(!vid.paused){vid.pause()}else if(vid.src)vid.play().catch(()=>{})},stop:()=>{vid.pause();stopAt=null},
+ playBefore:()=>{const l=cur();if(l)playRange(l.start-500,l.start)},playAfter:()=>{const l=cur();if(l)playRange(l.end,l.end+500)},
+ playFirst:()=>{const l=cur();if(l)playRange(l.start,Math.min(l.end,l.start+500))},playLast:()=>{const l=cur();if(l)playRange(Math.max(l.start,l.end-500),l.end)},
+ playToEnd:()=>{const l=cur();if(l)playRange(l.start,1e12)},
+ leadIn:()=>{const l=cur();if(l)setTimes(l.start-200,l.end)},leadOut:()=>{const l=cur();if(l)setTimes(l.start,l.end+300)},
+ commit:()=>{commitPending();txt._typing=false;if(opt.nextOnCommit){if(act>=doc.lines.length-1){const l=L();change(()=>{doc.lines.push(line(l.end,l.end+5000,'',l.style));act=doc.lines.length-1;selSet=new Set([act])});centerWave();drawWave()}else setActive(act+1)}else{loadEdit();drawWave()}
+  if(document.activeElement===txt||opt.nextOnCommit){txt.focus();txt.select()}},
+ revert:()=>{const l=L();if(l&&l.orig!=null)setSel('text',l.orig)},clearLine:()=>{if(L())setSel('text','')},clearTextOnly:()=>{const l=L();if(l)setSel('text',(l.text.match(/\{[^}]*\}/g)||[]).join(''))},
+ insOrig:()=>{const l=L();if(l&&l.orig)wrapTag(l.orig.replace(/\\N/g,'\n'),'')},
+ aiLine,aiBatch,spell:spellDlg,settings:setDlg,glossary:glossDlg,qc:qcDlg,
+ nextUT:()=>{const n=doc.lines.length;for(let k=1;k<=n;k++){const i=(act+k)%n;if(isUT(doc.lines[i])){setActive(i,false,true);return}}toast('כל השורות מתורגמות 🎉')},
+ goTo:()=>{const l=cur();if(!l)return;const w=cv.clientWidth/pps*1000;viewStart=Math.max(0,(l.start+l.end)/2-w/2);setHsl();drawWave()},
+ tgSpec:()=>{opt.spectrum=!opt.spectrum;saveOpt();syncToggles();drawWave()},
+ tgAutoCommit:()=>{opt.autoCommit=!opt.autoCommit;saveOpt();syncToggles();if(opt.autoCommit)commitPending()},tgNext:()=>{opt.nextOnCommit=!opt.nextOnCommit;saveOpt();syncToggles()},tgScroll:()=>{opt.autoScroll=!opt.autoScroll;saveOpt();syncToggles()},
+ fnTag:()=>dialog('בחירת גופן',`<div class="fg"><label>גופן<input id="fnN" list="fonts2" value="Arial"></label><label>גודל<input id="fnS" type="number" value="60"></label></div><datalist id="fonts2">${['Arial','Tahoma','David','Miriam','Narkisim','Gisha','Segoe UI'].map(f=>`<option>${f}</option>`).join('')}</datalist>`,[['אישור',()=>{wrapTag('{\\fn'+$('#fnN').value+'\\fs'+$('#fnS').value+'}','')},1],['ביטול',()=>{}]]),
+ c1:()=>pickColor('1'),c2:()=>pickColor('2'),c3:()=>pickColor('3'),c4:()=>pickColor('4'),
+ clearTags:()=>{const ids=sorted();change(()=>ids.forEach(i=>doc.lines[i].text=doc.lines[i].text.replace(/\{[^}]*\}/g,'')))},
+ about:()=>dialog('אודות',`<p><b>עורך כתוביות עברית</b> — עורך לתרגום כתוביות, בנוי לפי המכניקה והמראה של Aegisub (קוד פתוח, רישיון BSD).</p><p>הפיסוק בעברית מסודר אוטומטית בקבצים שנשמרים (ASS ו-SRT), כך שסימן הקריאה והנקודה יופיעו בסוף המשפט גם ב-Aegisub ובנגנים.</p><p>הכתוביות נשמרות אוטומטית בענן בחשבון שלך. הווידאו נשאר רק במחשב שלך.</p>`,[['סגור',()=>{}]])
+};
+const MENUS=[['קובץ',[['כתוביות חדשות','newFile','Ctrl+N'],['פתח כתוביות…','openSub','Ctrl+O'],['פתח כתוביות מקובץ פרק (MKV)…','openSubMkv'],['פרויקטים בענן…','projects'],0,['שמור כתוביות (ASS)','saveAss','Ctrl+S'],['ייצא ל-SRT…','saveSrt','Ctrl+E'],0,['מאפיינים…','props'],['שינוי שם הפרויקט…','rename']]],
+ ['עריכה',[['בטל','undo','Ctrl+Z'],['בצע שוב','redo','Ctrl+Y'],0,['חפש…','find','Ctrl+F'],['חפש הבא','findNextA','F3'],['חפש והחלף…','replace','Ctrl+H'],0,['בחר הכל','selAll','Ctrl+A'],['העתק שורות','copyLines'],['גזור שורות','cutLines'],['מחק שורות','del','Ctrl+Delete']]],
+ ['כתוביות',[['מנהל סגנונות…','styles'],['עוזר תרגום…','ta','Ctrl+T'],0,['הצע תרגום לשורה (Claude)','aiLine','Ctrl+K'],['תרגם שורות לא מתורגמות (Claude)…','aiBatch'],['מילון מונחים…','glossary','Ctrl+G'],['בודק איות עברית…','spell','F8'],['בדיקת איכות…','qc','F7'],['לשורה הלא מתורגמת הבאה','nextUT','Ctrl+J'],0,['הכנס שורה לפני','insBefore'],['הכנס שורה אחרי','insAfter'],['שכפל שורות','dup','Ctrl+D'],['פצל שורה','split'],['חבר שורות','joinConcat'],0,['מיין לפי זמן התחלה','sortTime'],['הסר תגיות','clearTags']]],
+ ['תזמון',[['הזזת זמנים…','shift','Ctrl+I'],0,['הפוך לרציף (שנה התחלה)','contStart'],['הפוך לרציף (שנה סוף)','contEnd'],0,['קבע התחלה לפי הווידאו','setStartV','Ctrl+3'],['קבע סוף לפי הווידאו','setEndV','Ctrl+4']]],
+ ['וידאו',[['פתח וידאו…','openVideo'],['סגור וידאו','closeVideo'],0,['קפוץ לתחילת השורה','goStart','Ctrl+1'],['קפוץ לסוף השורה','goEnd','Ctrl+2']]],
+ ['אודיו',[['פתח אודיו…','openAudio'],['פתח אודיו מהווידאו','audioFromVideo'],['סגור אודיו','closeAudio']]],
+ ['הגדרות',[['עיצוב ומצב תצוגה…','settings']]],['עזרה',[['קיצורי מקלדת','keys'],['אודות','about']]]];
+A.audioFromVideo=()=>{const f=lastVid;if(f)loadAudio(f);else toast('אין וידאו פתוח')};
+let lastVid=null;const _ov=openVid;
+$('#fVid').addEventListener('change',e=>{lastVid=e.target.files[0]||lastVid});
+$('#nav').innerHTML=MENUS.map(([n,it])=>`<div class="menu"><button aria-haspopup="true">${n}</button><div class="drop">${it.map(x=>x?`<button data-a="${x[1]}"><span>${x[0]}</span>${x[2]?`<kbd>${x[2]}</kbd>`:''}</button>`:'<hr>').join('')}</div></div>`).join('');
+const IC={settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',qc:'<path d="M5 12l4 4 10-10"/>',aiBatch:'<path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M19 15l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/>',glossary:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/>',newFile:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',openSub:'<path d="M3 7h6l2 2h10v10H3z"/>',saveAss:'<path d="M5 4h12l3 3v13H5z"/><path d="M8 4v5h8V4M8 20v-6h8v6"/>',openVideo:'<rect x="3" y="6" width="13" height="12" rx="1"/><path d="M16 10l5-3v10l-5-3"/>',openAudio:'<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',find:'<circle cx="10" cy="10" r="6"/><path d="M15 15l5 5"/>',replace:'<path d="M4 8h13l-3-3M20 16H7l3 3"/>',styles:'<path d="M5 19l5-14h1l5 14M7.5 13h7"/>',props:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M5.6 18.4l2.2-2.2M16.2 7.8l2.2-2.2"/>',shift:'<circle cx="12" cy="13" r="7"/><path d="M12 9v4l3 2M9 3h6"/>',ta:'<path d="M4 5h9M8.5 5v3M5 8c1 4 4 7 8 8M12 8c-1 4-4 7-7 8"/><path d="M13 20l4-9 4 9M14.5 17h5"/>',projects:'<path d="M7 18h11a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.5 3.5 0 0 0 7 18z"/>',keys:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h1M10 10h1M14 10h1M18 10h0M7 14h10"/>'};
+const TB=[['newFile','new_toolbutton','כתוביות חדשות'],['openSub','open_toolbutton','פתח כתוביות'],['saveAss','save_toolbutton','שמור כתוביות'],0,['openVideo','open_video_menu','פתח וידאו'],['vZoomIn','zoom_in_button','הגדל וידאו'],['vZoomOut','zoom_out_button','הקטן וידאו'],['goStart','video_to_substart','קפוץ לתחילת השורה'],['goEnd','video_to_subend','קפוץ לסוף השורה'],0,['setStartV','substart_to_video','קבע התחלה לפי הווידאו'],['setEndV','subend_to_video','קבע סוף לפי הווידאו'],['selVisible','select_visible_button','בחר שורות גלויות'],0,['styles','style_toolbutton','מנהל סגנונות'],['props','properties_toolbutton','מאפייני הכתוביות'],0,['shift','shift_times_toolbutton','הזזת זמנים'],['ta','translation_toolbutton','עוזר תרגום'],['aiBatch',null,'תרגם את כל השורות עם AI'],['replace','find_replace_menu','חיפוש והחלפה'],['spell','spellcheck_toolbutton','בודק איות עברית (F8)'],['qc',null,'בדיקת איכות (F7)'],['glossary',null,'מילון מונחים'],0,['projects',null,'פרויקטים בענן'],['settings',null,'הגדרות ועיצוב'],['keys','options_button','קיצורי מקלדת']];
+$('#tbar').innerHTML=TB.map(b=>b?`<button data-a="${b[0]}" title="${b[2]}" aria-label="${b[2]}" style="color:#2a7fd0">${icoImg(b[1],`<svg viewBox="0 0 24 24">${IC[b[0]]||''}</svg>`)}</button>`:'<i></i>').join('');
+document.querySelectorAll('[data-ico]').forEach(b=>{const s=icoImg(b.dataset.ico,null);if(s)b.innerHTML=s});
+A.vZoomIn=()=>{const z=$('#vzoom');z.selectedIndex=Math.min(z.options.length-1,z.selectedIndex+1);z.dispatchEvent(new Event('change'))};
+A.vZoomOut=()=>{const z=$('#vzoom');z.selectedIndex=Math.max(0,z.selectedIndex-1);z.dispatchEvent(new Event('change'))};
+A.selVisible=()=>{const t=vid.currentTime*1000;const s=doc.lines.map((l,i)=>[l,i]).filter(([l])=>!l.comment&&t>=l.start&&t<l.end).map(x=>x[1]);if(!s.length)return toast('אין שורות גלויות כרגע');selSet=new Set(s);act=s[0];refreshRows();loadEdit();drawWave()};
+document.addEventListener('click',e=>{const m=e.target.closest('.menu>button');document.querySelectorAll('.menu.open').forEach(x=>{if(!m||x!==m.parentNode)x.classList.remove('open')});if(m){m.parentNode.classList.toggle('open');return}
+ const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a]){document.querySelectorAll('.menu.open').forEach(x=>x.classList.remove('open'));ctx.style.display='none';A[b.dataset.a]()}});
+document.querySelectorAll('.menu').forEach(m=>m.addEventListener('mouseenter',()=>{if(document.querySelector('.menu.open')&&!m.classList.contains('open')){document.querySelectorAll('.menu.open').forEach(x=>x.classList.remove('open'));m.classList.add('open')}}));
+
+/* ---------- hotkeys (Aegisub defaults) ---------- */
+const HE={'ש':'a','נ':'b','ב':'c','ג':'d','ק':'e','כ':'f','ע':'g','י':'h','ן':'i','ח':'j','ל':'k','ך':'l','צ':'m','מ':'n','ם':'o','פ':'p','/':'q','ר':'r','ד':'s','א':'t','ו':'u','ה':'v',"'":'w','ס':'x','ט':'y','ז':'z'};
+document.addEventListener('keydown',e=>{
+ if(dlg.open)return;
+ const el=document.activeElement,typing=/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName),c=e.ctrlKey||e.metaKey,k=(HE[e.key]||e.key).toLowerCase();
+ const run=(a,ev)=>{ev.preventDefault();A[a]()};
+ if(c){const m={s:'saveAss',o:'openSub',n:'newFile',e:'saveSrt',f:'find',h:'replace',t:'ta',d:'dup',k:'aiLine',g:'glossary',j:'nextUT',1:'goStart',2:'goEnd',3:'setStartV',4:'setEndV'}[k];
+  if(m&&!(k==='d'&&typing)){return run(m,e)}
+  if(k==='i'&&!typing)return run('shift',e);
+  if(e.key==='Delete'&&!typing)return run('del',e);
+  if(typing)return;
+  if(k==='z')return run('undo',e);if(k==='y')return run('redo',e);if(k==='a')return run('selAll',e);return}
+ if(e.key==='F3')return run('findNextA',e);
+ if(e.key==='F7')return run('qc',e);
+ if(e.key==='F8')return run('spell',e);
+ if(typing)return;
+ if(el===vid||el.closest?.('.vpane')){if(e.key==='ArrowLeft'){e.preventDefault();vid.currentTime=Math.max(0,vid.currentTime-1/fps);return}if(e.key==='ArrowRight'){e.preventDefault();vid.currentTime+=1/fps;return}}
+ const m={g:'commit',s:'playSel',r:'playLine',q:'playBefore',w:'playAfter',e:'playFirst',d:'playLast',t:'playToEnd',h:'stop',z:'prevLine',x:'nextLine',c:'leadIn',v:'leadOut'}[k];
+ if(m)return run(m,e);
+ if(e.key==='Enter')return run('commit',e);
+ if(e.key===' ')return run('vPlay',e);
+ if(e.key==='ArrowDown'){e.preventDefault();if(e.shiftKey){selSet.add(act+1);setActive(act+1,true)}else setActive(act+1);return}
+ if(e.key==='ArrowUp'){e.preventDefault();if(e.shiftKey){selSet.add(act-1);setActive(act-1,true)}else setActive(act-1);return}
+ if(e.key==='Delete'&&el===rows)return run('del',e);
+});
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+window.addEventListener('beforeunload',()=>{if(dirty&&db)saveCloud()});
+
+/* ---------- start ---------- */
+let last=null;try{last=JSON.parse(localStorage.getItem('heb-sub-last')||'null')}catch(e){}
+if(last&&last.d&&last.d.lines&&last.d.lines.length){doc=last.d;projId=last.projId;projName=last.projName||projName}
+else{doc=newDoc();doc.lines=[line(1200,3400,'Big news!'),line(3600,6100,'What happened? Why is everyone running?'),line(6300,8800,'{\\i1}I heard something came from the sea.{\\i0}'),line(9000,11500,'Let\'s go see, quick!')];doc.lines.forEach(l=>l.orig=l.text);doc.lines[0].text='חדשות גדולות!';doc.lines[1].text='מה קרה? למה כולם רצים?';projName='דוגמה'}
+document.body.classList.add('novid');syncToggles();renderGrid();loadEdit();sizeWave();
+}
+</script>
+</body>
+</html>
