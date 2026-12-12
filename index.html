@@ -751,14 +751,30 @@ let ACC=null;try{ACC=JSON.parse(localStorage.getItem('heb-sub-acc')||'null')}cat
 const devId=(()=>{let d=localStorage.getItem('heb-sub-dev');if(!d){d=[...crypto.getRandomValues(new Uint8Array(12))].map(b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('heb-sub-dev',d)}return d})();
 function updAcc(){const b=$('#accBtn');if(!b)return;b.style.display=SRV?'':'none';b.textContent=ACC?'✅ '+(ACC.kind!=='code'?ACC.name:'מחובר'):'🔑 כניסה';b.title=ACC?'גישה פעילה עד '+new Date(ACC.exp).toLocaleString('he-IL'):'כניסה עם קוד גישה או חשבון'}
 async function srv(path,body){const r=await fetch(SRV+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({error:'אין תשובה מהשרת'}));if(!r.ok)throw{code:j.code||(r.status===401?'auth':'api'),message:j.error,status:r.status};return j}
-function setAcc(j){ACC=j&&{token:j.token,exp:j.exp,kind:j.kind,name:j.name};try{ACC?localStorage.setItem('heb-sub-acc',JSON.stringify(ACC)):localStorage.removeItem('heb-sub-acc')}catch(e){}updAcc()}
+function setAcc(j){ACC=j&&{token:j.token,exp:j.exp,kind:j.kind,name:j.name,email:j.email||'',pic:j.pic||''};try{ACC?localStorage.setItem('heb-sub-acc',JSON.stringify(ACC)):localStorage.removeItem('heb-sub-acc')}catch(e){}updAcc()}
+let GCID=null,gCred=null;async function gInit(){if(GCID===null){try{GCID=(await srv('/api/config',{})).googleClientId||''}catch(e){GCID=''}}if(!GCID)return false;if(!window.google?.accounts?.id){await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=no;document.head.appendChild(s)}).catch(()=>{})}return !!window.google?.accounts?.id}
 function accDlg(after){
- if(ACC){dialog('🔑 הגישה שלך',`<p style="margin:0">${ACC.kind==='acct'?'מחובר כ-<b>'+esc(ACC.name)+'</b>':'נכנסת עם קוד גישה'}.<br>הגישה פעילה עד <b>${esc(new Date(ACC.exp).toLocaleString('he-IL'))}</b>.</p>`,[['התנתק',()=>{setAcc(null);toast('התנתקת')}],['סגור',()=>{},1]]);return}
- dialog('🔑 כניסה לתרגום החכם',`<style>.acw{min-width:min(420px,80vw)}.act{display:flex;gap:6px;margin-bottom:10px}.act button{flex:1;padding:6px;border-radius:8px;border:2px solid var(--line);background:var(--panel);color:var(--ink)}.act button.on{border-color:#2f6bff;background:var(--act)}.acw input{width:100%;padding:8px;margin:4px 0;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px}.acm{color:#c0392b;min-height:20px}</style>
- <div class="acw"><p style="margin:0 0 8px;color:var(--mut)">התרגום החכם (Gemini) מבין הקשר, שמות ומין. צריך קוד גישה או חשבון שקיבלת ממנהל האתר.</p><div class="act"><button id="acT1" class="on">קוד גישה</button><button id="acT2">שם משתמש וסיסמה</button></div>
- <div id="acP1"><input id="acC" placeholder="לדוגמה: ABCDE-FGH23" dir="ltr" autocomplete="off"></div><div id="acP2" style="display:none"><input id="acU" placeholder="שם משתמש" autocomplete="username"><input id="acW" type="password" placeholder="סיסמה" autocomplete="current-password"></div><div class="acm" id="acM"></div></div>`,
- [['כניסה',()=>{(async()=>{const m=$('#acM');m.textContent='מתחבר…';try{const j=$('#acP1').style.display!=='none'?await srv('/api/redeem',{code:$('#acC').value,device:devId}):await srv('/api/login',{user:$('#acU').value,pass:$('#acW').value,device:devId});setAcc(j);dlg.close();toast('נכנסת! הגישה פעילה עד '+new Date(j.exp).toLocaleDateString('he-IL'));if(after)setTimeout(after,100)}catch(e){m.textContent=e.message||'אין חיבור לשרת'}})();return false},1],['המשך עם Google (חינם)',()=>{SET.ai='google';applySet();if(after)after()}]]);
- const tab=n=>{$('#acT1').classList.toggle('on',n===1);$('#acT2').classList.toggle('on',n===2);$('#acP1').style.display=n===1?'':'none';$('#acP2').style.display=n===2?'':'none'};$('#acT1').onclick=()=>tab(1);$('#acT2').onclick=()=>tab(2);setTimeout(()=>$('#acC').focus(),50)}
+ if(ACC){dialog('🔑 החשבון שלך',`<div style="display:flex;gap:12px;align-items:center;min-width:min(380px,80vw)">${ACC.pic?`<img src="${esc(ACC.pic)}" style="width:48px;height:48px;border-radius:50%" referrerpolicy="no-referrer">`:'<div style="width:48px;height:48px;border-radius:50%;background:#2f6bff;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px">👤</div>'}<div><b style="font-size:16px">${esc(ACC.kind==='code'?'כניסה עם קוד גישה':ACC.name)}</b>${ACC.email?'<br><small>'+esc(ACC.email)+'</small>':''}<br><small>הגישה פעילה עד <b>${esc(new Date(ACC.exp).toLocaleDateString('he-IL'))}</b></small></div></div>${ACC.kind==='code'?'<p style="margin:12px 0 0;font-size:13px;color:var(--mut)">💡 חבר את הקוד לחשבון גוגל, ואז תוכל להיכנס מכל מחשב ומהטלפון.</p><div id="gBtn" style="margin-top:8px"></div>':''}`,[['התנתק',()=>{setAcc(null);try{google.accounts.id.disableAutoSelect()}catch(e){}toast('התנתקת')}],['סגור',()=>{},1]]);
+  if(ACC.kind==='code')gInit().then(ok=>{if(!ok||!$('#gBtn'))return;google.accounts.id.initialize({client_id:GCID,callback:async r=>{try{const j=await srv('/api/google',{credential:r.credential,token:ACC.token,device:devId});if(j.token){setAcc(j);dlg.close();toast('✅ הקוד חובר לחשבון הגוגל')}}catch(e){toast(e.message||'החיבור נכשל')}}});google.accounts.id.renderButton($('#gBtn'),{theme:'outline',size:'large',text:'continue_with',locale:'he',width:300})});return}
+ dialog('🔑 כניסה',`<style>.acw{min-width:min(380px,82vw);text-align:center}.acw input{width:100%;padding:10px;margin:4px 0;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:16px;text-align:center}.acor{display:flex;align-items:center;gap:8px;color:var(--mut);margin:14px 0 10px;font-size:13px}.acor:before,.acor:after{content:"";flex:1;border-top:1px solid var(--line)}.acm{color:#c0392b;min-height:20px;margin-top:4px}.acgo{width:100%;padding:10px;border:0;border-radius:8px;background:#2f6bff;color:#fff;font-size:16px;font-weight:700;cursor:pointer;margin-top:6px}#gBtn{display:flex;justify-content:center;min-height:44px}</style>
+ <div class="acw"><p style="margin:0 0 12px;color:var(--mut)">נכנסים פעם אחת, והמחשב זוכר אותך.</p><div id="gBtn"><small style="color:var(--mut)">טוען כניסה עם גוגל…</small></div><div id="gNeed" style="display:none;background:var(--act);border-radius:8px;padding:8px;margin-top:8px;font-size:14px"></div>
+ <div class="acor">או עם קוד גישה / שם משתמש</div>
+ <input id="acC" placeholder="קוד גישה או שם משתמש" dir="ltr" autocomplete="username"><input id="acW" type="password" placeholder="סיסמה" autocomplete="current-password" style="display:none">
+ <button class="acgo" id="acGo">כניסה</button><div class="acm" id="acM"></div>
+ <p style="margin:10px 0 0;font-size:13px"><a href="#" id="acFree" style="color:var(--mut)">להמשיך בלי כניסה (Google Translate חינם)</a></p></div>`,[['סגור',()=>{}]]);
+ const isCode=v=>/^[A-Z0-9]{5}-?[A-Z0-9]{5}$/i.test(v.trim()),m=$('#acM');
+ const done=j=>{setAcc(j);dlg.close();toast('👋 נכנסת! הגישה פעילה עד '+new Date(j.exp).toLocaleDateString('he-IL'));if(after)setTimeout(after,100)};
+ $('#acC').oninput=()=>{const v=$('#acC').value;$('#acW').style.display=v&&!isCode(v)&&!gCred?'':'none'};
+ const go=async()=>{const v=$('#acC').value.trim();if(!v){m.textContent=gCred?'כתוב את קוד הגישה':'כתוב קוד גישה או שם משתמש';return}m.style.color='';m.textContent='מתחבר…';
+  try{let j;if(gCred)j=await srv('/api/google',{credential:gCred,code:v,device:devId});else if(isCode(v))j=await srv('/api/redeem',{code:v,device:devId});else{if(!$('#acW').value){$('#acW').style.display='';$('#acW').focus();m.textContent='כתוב סיסמה';return}j=await srv('/api/login',{user:v,pass:$('#acW').value,device:devId})}
+   if(j.token)done(j);else m.textContent='משהו השתבש, נסה שוב'}catch(e){m.textContent=e.message||'אין חיבור לשרת'}};
+ $('#acGo').onclick=go;[$('#acC'),$('#acW')].forEach(i=>i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}});
+ $('#acFree').onclick=e=>{e.preventDefault();SET.ai='google';applySet();dlg.close();if(after)after()};
+ setTimeout(()=>$('#acC').focus(),50);
+ gInit().then(ok=>{const b=$('#gBtn');if(!b)return;if(!ok){b.style.display='none';document.querySelector('.acor').textContent='קוד גישה או שם משתמש';return}b.innerHTML='';
+  google.accounts.id.initialize({client_id:GCID,callback:async r=>{m.style.color='';m.textContent='מתחבר עם גוגל…';try{const j=await srv('/api/google',{credential:r.credential,device:devId});if(j.token)return done(j);gCred=r.credential;m.textContent='';const n=$('#gNeed');n.style.display='';n.innerHTML='👋 שלום '+esc(j.name||j.email)+'! זו הפעם הראשונה שלך.<br>כתוב למטה את <b>קוד הגישה</b> שקיבלת. אחרי זה תיכנס עם גוגל בלי קוד, מכל מחשב.';$('#acC').placeholder='קוד גישה';$('#acW').style.display='none';$('#acC').focus()}catch(e){m.textContent=e.message||'הכניסה עם גוגל נכשלה'}}});
+  google.accounts.id.renderButton(b,{theme:'filled_blue',size:'large',text:'continue_with',shape:'pill',locale:'he',width:300})});
+}
 const needAcc=after=>{if(AIP.p==='server'&&!ACC){accDlg(after);return true}return false};
 setTimeout(()=>{updAcc();const b=$('#accBtn');if(b)b.onclick=()=>accDlg()},0);
 if(ACC&&SRV)srv('/api/me',{token:ACC.token}).catch(e=>{if(e.code==='auth')setAcc(null)});
@@ -1002,7 +1018,8 @@ const QS=new URLSearchParams(location.search);
 if(QS.get('new')){doc=newDoc();doc.lines=[line(0,5000,'')];projName='ללא שם';projId=null}
 else if(QS.get('open')&&QS.get('src')==='local'){try{const r=JSON.parse(localStorage.getItem('heb-sub-recent')||'[]').find(x=>x.id===QS.get('open'));if(r){doc=r.d;projId=r.id;projName=r.name}}catch(e){}}
 async function openSrv(id,scope){if(!ACC)return;try{const j=await srv('/api/files',{token:ACC.token,scope:scope||'',action:'get',id});projScope=scope||'';const v=j.file;undo.push(snap());doc=parseASS(v.ass);let o=[];try{o=JSON.parse(v.orig||'[]')}catch(e){}doc.lines.forEach((l,i)=>l.orig=o[i]||'');projId=id;projName=v.name;act=0;selSet=new Set([0]);pend=null;touch();toast((projScope?'👥 ':'')+'נפתח: '+v.name)}catch(e){toast('לא הצלחתי לפתוח מהענן')}}
-if(QS.get('open')||QS.get('new')||QS.get('import')||QS.get('teamup'))try{history.replaceState(null,'',location.pathname)}catch(e){}
+if(QS.get('login')&&!ACC)setTimeout(()=>accDlg(),400);
+if(QS.get('open')||QS.get('new')||QS.get('import')||QS.get('teamup')||QS.get('login'))try{history.replaceState(null,'',location.pathname)}catch(e){}
 document.body.classList.add('novid');syncToggles();renderGrid();loadEdit();sizeWave();
 if(QS.get('open')&&(QS.get('src')==='cloud'||QS.get('src')==='team'))setTimeout(()=>openSrv(QS.get('open'),QS.get('src')==='team'?'team':''),300);
 if(QS.get('push')&&QS.get('src')==='local')setTimeout(async()=>{if(!ACC){toast('צריך להתחבר כדי להעלות לענן');accDlg();return}await saveSrv();toast('☁️ הועלה לענן')},400);
@@ -1012,6 +1029,8 @@ if(QS.get('import')){try{const im=JSON.parse(sessionStorage.getItem('heb-sub-imp
 </script>
 </body>
 </html>
+
+
 
 
 

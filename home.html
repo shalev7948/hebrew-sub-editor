@@ -143,7 +143,7 @@ mode();$('#mode').onclick=()=>{SET.mode=document.documentElement.dataset.mode===
 
 /* account */
 let acc=read('heb-sub-acc');if(acc&&acc.exp<Date.now())acc=null;
-$('#acc').innerHTML=acc?'✅ '+(acc.kind==='acct'?esc(acc.name):'מחובר')+' · עד '+new Date(acc.exp).toLocaleDateString('he-IL'):'<a href="./index.html">🔑 להתחבר לענן</a>';
+$('#acc').innerHTML=acc?'✅ '+(acc.kind!=='code'?esc(acc.name):'מחובר')+' · עד '+new Date(acc.exp).toLocaleDateString('he-IL'):'<a href="./index.html?login=1">🔑 להתחבר</a>';
 if(acc&&acc.kind==='acct')$('#hello').textContent='שלום '+acc.name+'! 👋';
 const api=async b=>{const r=await fetch(SRV+'/api/files',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:acc.token,...b})});const j=await r.json().catch(()=>({}));if(!r.ok)throw j;return j};
 
@@ -178,7 +178,7 @@ function render(){
  let empty='';
  if(!a.length){
   if(q)empty='לא נמצא פרויקט בשם הזה.';
-  else if(tab==='cloud'&&!acc)empty='כדי לשמור בענן ולראות את העבודות מכל מחשב, <a href="./index.html">התחבר עם 🔑 כניסה</a> בעורך.';
+  else if(tab==='cloud'&&!acc)empty='כדי לשמור בענן ולראות את העבודות מכל מחשב, <a href="./index.html?login=1">התחבר</a> בעורך.';
   else if(tab==='cloud'&&cloud===null)empty=cloudErr||'טוען מהענן…';
   else empty='עוד אין עבודות. <a href="./index.html?new=1">פתח קובץ ראשון</a> והוא יופיע כאן.';
  }
@@ -210,6 +210,7 @@ if(acc)api({action:'list'}).then(j=>{cloud=j.files||[];render()}).catch(()=>{clo
 </script>
 </body>
 </html>
+
 
 
 

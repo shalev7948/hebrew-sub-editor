@@ -75,7 +75,7 @@ function bindJoin(){$('#jGo').onclick=async()=>{$('#jErr').textContent='';try{co
 async function load(){
  $('#acc').innerHTML=acc?'✅ '+esc(acc.kind==='code'?'מחובר עם קוד':acc.name):'';
  const app=$('#app');
- if(!acc){app.innerHTML=`<h1>מרכז עובדים 👥</h1><p class="sub">עובדים יחד על כתוביות: מנהל, תפקידים וענן משותף.</p><div class="two">${joinBox()}<div class="box"><h2>👑 לפתוח קבוצה</h2><p>מי שיש לו קוד גישה או חשבון יכול לפתוח קבוצה ולהזמין אליה אנשים.</p><p style="color:var(--mute)">קודם צריך להתחבר בעורך עם 🔑 כניסה, ואז לחזור לכאן.</p><a class="btn" href="./index.html">להתחברות בעורך</a></div></div>`;bindJoin();return}
+ if(!acc){app.innerHTML=`<h1>מרכז עובדים 👥</h1><p class="sub">עובדים יחד על כתוביות: מנהל, תפקידים וענן משותף.</p><div class="two">${joinBox()}<div class="box"><h2>👑 לפתוח קבוצה</h2><p>מי שיש לו קוד גישה או חשבון יכול לפתוח קבוצה ולהזמין אליה אנשים.</p><p style="color:var(--mute)">קודם צריך להתחבר בעורך עם 🔑 כניסה, ואז לחזור לכאן.</p><a class="btn" href="./index.html?login=1">🔑 להתחבר</a></div></div>`;bindJoin();return}
  let info;try{info=await team({action:'info'})}catch(e){if(e.code==='auth'){setAcc(null);return load()}app.innerHTML='<div class="box err">לא הצלחתי לטעון. נסה לרענן.</div>';return}
  if(!info.team){
   app.innerHTML=`<h1>מרכז עובדים 👥</h1><p class="sub">עוד אין לך קבוצה.</p><div class="two"><div class="box"><h2>👑 לפתוח קבוצה חדשה</h2><p style="color:var(--mute);margin:0 0 6px">אתה תהיה המנהל. כל מי שתזמין יקבל גישה לענן המשותף ולתרגום החכם דרך הקוד שלך.</p>
@@ -119,4 +119,5 @@ load();
 </script>
 </body>
 </html>
+
 
