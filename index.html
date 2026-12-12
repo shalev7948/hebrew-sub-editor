@@ -797,7 +797,7 @@ const i=act,l=doc.lines[i];if(!l)return;if(needAcc(aiLine))return;
  const ctx=[i-2,i-1,i+1,i+2].filter(k=>k>=0&&k<doc.lines.length).map(k=>(k<i?'before':'after')+': '+(doc.lines[k].actor?doc.lines[k].actor+': ':'')+srcOf(doc.lines[k])+(isUT(doc.lines[k])?'':' => '+doc.lines[k].text)).join('\n');
  const p=AI_RULES+glossTxt()+'\n\nContext:\n'+ctx+'\n\nTranslate this line'+(l.actor?' (spoken by '+l.actor+')':'')+':\n'+srcOf(l)+'\n\nAnswer with the Hebrew line only.';
  setMsg('');toast('מבקש הצעת תרגום…');
- try{const r=AIP.p==='google'?{text:await gtx(srcOf(l))}:await aiCall(p);const t=r.text.trim().replace(/^["“'«]+|["”'»]+$/g,'').replace(/\r?\n/g,'\\N');if(!t)return;if(doc.lines[i]!==l)return;change(()=>l.text=t);toast('הוכנסה הצעת תרגום (Ctrl+Z לביטול)')}
+ try{let r;if(AIP.p==='google')r={text:await gtx(srcOf(l))};else{try{r=await aiCall(p)}catch(e){if(AIP.p!=='server'||e.code==='auth')throw e;r={text:await gtx(srcOf(l))};toast('השרת לא זמין, תורגם עם Google Translate')}}const t=r.text.trim().replace(/^["“'«]+|["”'»]+$/g,'').replace(/\r?\n/g,'\\N');if(!t)return;if(doc.lines[i]!==l)return;change(()=>l.text=t);toast('הוכנסה הצעת תרגום (Ctrl+Z לביטול)')}
  catch(e){toast(aiErr(e))}
 }
 async function aiBatch(){
@@ -830,6 +830,7 @@ async function aiBatch(){
     for(let a=0;a<4&&ch.length&&!stop;a++){try{ch=await one(ch)}catch(e){if(stop)break;err=e;await slp(3000*(a+1))}}
     if(ch.length&&!stop)fails+=ch.length}};
    let fails=0;await Promise.all([worker(),worker(),worker()]);
+   if(fails&&!stop&&AIP.p==='server'){const rest=ids.filter(i=>isUT(doc.lines[i]));if(rest.length){const h=document.getElementById('trH');if(h)h.textContent='משלים '+rest.length+' שורות עם Google Translate…';trNote=m=>{const h=document.getElementById('trH');if(h)h.textContent=m};for(let k=0;k<rest.length&&!stop;k+=20){const ch=rest.slice(k,k+20);try{const out=await gtxMany(ch.map(i=>srcOf(doc.lines[i])),ac.signal);ch.forEach((i,n)=>{if(out[n]&&out[n].trim()){show(i,out[n]);fails--}})}catch(e){break}}trNote=null}}
    if(fails&&!stop){trNote=null;toast('⚠️ '+fails+' שורות לא תורגמו'+(err?' ('+aiErr(err)+')':'')+'. לחץ שוב על "תרגם את כל הפרק" כדי להשלים אותן')}}
  }catch(e){if(!stop)toast(aiErr(e))}
  touch();loadEdit();
