@@ -713,8 +713,9 @@ function keysDlg(){
 let db=null,uid=null,saveTimer=null;const cloud=$('#cloud');
 let recTimer=null;function saveRecent(){if(!projId)projId='p'+Date.now().toString(36);if(!doc.lines.some(l=>l.text||l.orig))return;try{let r=JSON.parse(localStorage.getItem('heb-sub-recent')||'[]').filter(x=>x.id!==projId);r.unshift({id:projId,name:projName,count:doc.lines.length,done:doc.lines.filter(l=>l.text&&/[֐-׿]/.test(l.text)).length,updated:Date.now(),d:doc});try{const P=JSON.parse(localStorage.getItem('heb-sub-prog')||'{"last":{},"days":{}}'),dn=r[0].done,dl=dn-(P.last[projId]??dn),dy=new Date().toISOString().slice(0,10);if(dl>0)P.days[dy]=(P.days[dy]||0)+dl;P.last[projId]=dn;Object.keys(P.days).sort().slice(0,-60).forEach(k=>delete P.days[k]);localStorage.setItem('heb-sub-prog',JSON.stringify(P))}catch(e){}
 r=r.slice(0,12);for(;r.length;){try{localStorage.setItem('heb-sub-recent',JSON.stringify(r));break}catch(e){r.pop()}}}catch(e){}}
-let srvTimer=null,projScope='';function scheduleSrv(){try{if(db||!ACC||!SRV)return}catch(e){return}clearTimeout(srvTimer);cloud.textContent='גיבוי בענן: ממתין…';srvTimer=setTimeout(saveSrv,4000)}
-async function saveSrv(){if(!ACC)return;if(!projId)projId='p'+Date.now().toString(36);try{cloud.textContent='גיבוי בענן: שומר…';await srv('/api/files',{token:ACC.token,scope:projScope,action:'put',id:projId,name:projName,ass:toASS(doc,false),orig:JSON.stringify(doc.lines.map(l=>l.orig||'')),count:doc.lines.length,done:doc.lines.filter(l=>l.text&&/[֐-׿]/.test(l.text)).length});dirty=false;const t=new Date();cloud.innerHTML='גיבוי בענן: <b>נשמר '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')+'</b>'}catch(e){cloud.textContent='גיבוי בענן: נכשל, מנסה שוב';if(e.code!=='auth'){clearTimeout(srvTimer);srvTimer=setTimeout(saveSrv,30000)}}}
+let srvTimer=null,projScope='';function scheduleSrv(){try{if(db||!ACC||!SRV)return}catch(e){return}clearTimeout(srvTimer);cloud.textContent='גיבוי בענן: ממתין…';srvTimer=setTimeout(saveSrv,30000)}
+document.addEventListener('visibilitychange',()=>{try{if(document.visibilityState==='hidden'&&srvTimer&&ACC&&!db){clearTimeout(srvTimer);srvTimer=null;saveSrv()}}catch(e){}});
+async function saveSrv(){srvTimer=null;if(!ACC)return;if(!projId)projId='p'+Date.now().toString(36);try{cloud.textContent='גיבוי בענן: שומר…';await srv('/api/files',{token:ACC.token,scope:projScope,action:'put',id:projId,name:projName,ass:toASS(doc,false),orig:JSON.stringify(doc.lines.map(l=>l.orig||'')),count:doc.lines.length,done:doc.lines.filter(l=>l.text&&/[֐-׿]/.test(l.text)).length});dirty=false;const t=new Date();cloud.innerHTML='גיבוי בענן: <b>נשמר '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')+'</b>'}catch(e){cloud.textContent='גיבוי בענן: נכשל, מנסה שוב';if(e.code!=='auth'){clearTimeout(srvTimer);srvTimer=setTimeout(saveSrv,30000)}}}
 function scheduleSave(){try{localStorage.setItem('heb-sub-last',JSON.stringify({d:doc,projId,projName}))}catch(e){}clearTimeout(recTimer);recTimer=setTimeout(saveRecent,1500);scheduleSrv();if(!db)return;clearTimeout(saveTimer);cloud.textContent='גיבוי בענן: ממתין…';saveTimer=setTimeout(saveCloud,3000)}
 async function saveCloud(){if(!db||!uid)return;if(!projId)projId='p'+Date.now().toString(36);
  try{cloud.textContent='גיבוי בענן: שומר…';await db.doc('data/users/'+uid+'/projects/'+projId).set({name:projName,ass:toASS(doc,false),orig:JSON.stringify(doc.lines.map(l=>l.orig||'')),count:doc.lines.length,updated:Date.now()});dirty=false;
@@ -1011,6 +1012,7 @@ if(QS.get('import')){try{const im=JSON.parse(sessionStorage.getItem('heb-sub-imp
 </script>
 </body>
 </html>
+
 
 
 
