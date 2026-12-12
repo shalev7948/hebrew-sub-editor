@@ -733,19 +733,31 @@ const i=act,l=doc.lines[i];if(!l)return;
  catch(e){toast(aiErr(e))}
 }
 async function aiBatch(){
-
  const ids=(selSet.size>1?sorted():doc.lines.map((_,i)=>i)).filter(i=>isUT(doc.lines[i]));
  if(!ids.length)return toast('אין שורות לא מתורגמות'+(selSet.size>1?' בבחירה':''));
- const ac=new AbortController();let done=0,stop=false;
- dialog('תרגום אוטומטי',`<p>מתרגם ${ids.length} שורות. כל התרגומים נכנסים לעורך, ואפשר לבדוק ולתקן אותם אחר כך.</p><p id="aiP">0 / ${ids.length}</p>`,[['עצור',()=>{stop=true;ac.abort()}]]);
- for(let k=0;k<ids.length&&!stop;k+=20){const ch=ids.slice(k,k+20);
-  const list=ch.map(i=>({id:i,speaker:doc.lines[i].actor||undefined,text:srcOf(doc.lines[i])}));
-  const prevI=ch[0]-1,prev=prevI>=0?srcOf(doc.lines[prevI])+(isUT(doc.lines[prevI])?'':' => '+doc.lines[prevI].text):'';
-  const p=AI_RULES+glossTxt()+(prev?'\n\nPrevious line: '+prev:'')+'\n\nTranslate each item. Reply ONLY with a JSON array of {"id":number,"he":string}, same ids, same order.\n'+JSON.stringify(list);
-  try{let arr;if(AIP.p==='google'){arr=[];for(const i of ch){if(stop)break;arr.push({id:i,he:await gtx(srcOf(doc.lines[i]),ac.signal)})}}else{const r=await aiCall(p,ac.signal);const m=r.text.match(/\[[\s\S]*\]/);arr=m?JSON.parse(m[0]):[]}
-   change(()=>arr.forEach(o=>{const l=doc.lines[o.id];if(l&&ch.includes(o.id)&&typeof o.he==='string'&&o.he.trim())l.text=o.he.trim().replace(/\r?\n/g,'\\N')}));done+=ch.length;const e=$('#aiP');if(e)e.textContent=done+' / '+ids.length}
-  catch(e){if(stop)break;toast(aiErr(e));break}}
- if(dlg.open)dlg.close();toast('תורגמו '+done+' שורות. מומלץ לעבור עליהן')
+ const ac=new AbortController();let done=0,stop=false;const t0=Date.now(),N=ids.length;
+ const pname={google:'Google Translate',gemini:'Gemini',claude:'Claude'}[AIP.p]||AIP.p;
+ dialog('✨ תרגום אוטומטי',`<style>.trw{min-width:min(520px,80vw)}.trbar{height:14px;border-radius:7px;background:var(--soft);overflow:hidden;margin:10px 0 4px}.trbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2f6bff,#3fc7ff,#2f6bff);background-size:200% 100%;animation:trs 1.2s linear infinite;transition:width .3s}@keyframes trs{to{background-position:-200% 0}}.trst{display:flex;justify-content:space-between;color:var(--mut);font-size:12px}.trnow{margin-top:10px;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--panel);min-height:64px}.trnow .s{direction:ltr;text-align:left;color:var(--mut)}.trnow .d{font-size:15px;font-weight:600;margin-top:4px;animation:trf .35s}@keyframes trf{from{opacity:0;transform:translateY(4px)}}.trlog{max-height:150px;overflow:auto;margin-top:8px;font-size:12px}.trlog div{padding:2px 0;border-bottom:1px solid var(--soft)}.trsp{display:inline-block;width:12px;height:12px;border:2px solid #2f6bff;border-top-color:transparent;border-radius:50%;animation:trr .7s linear infinite;vertical-align:-2px;margin-inline-end:6px}@keyframes trr{to{transform:rotate(360deg)}}</style>
+ <div class="trw"><div><span class="trsp" id="trSp"></span><b id="trH">מתחבר ל-${esc(pname)}…</b></div><div class="trbar"><i id="trB"></i></div><div class="trst"><span id="trC">0 / ${N} שורות</span><span id="trE">מחשב זמן…</span></div><div class="trnow"><div class="s" id="trS">…</div><div class="d" id="trD"></div></div><div class="trlog" id="trL"></div></div>`,[['עצור',()=>{stop=true;ac.abort()}]]);
+ undo.push(snap());
+ const show=(i,he)=>{const l=doc.lines[i];if(he&&he.trim())l.text=he.trim().replace(/\r?\n/g,'\\N');done++;
+  const pct=Math.round(done/N*100),el=(Date.now()-t0)/done,rem=Math.round(el*(N-done)/1000);
+  const q=s=>document.getElementById(s);if(!q('trB'))return;
+  q('trB').style.width=pct+'%';q('trH').textContent='מתרגם… '+pct+'%';q('trC').textContent=done+' / '+N+' שורות';q('trE').textContent=done<N?'נשארו בערך '+(rem>=60?Math.floor(rem/60)+' דק׳ '+(rem%60)+' שנ׳':rem+' שניות'):'';
+  q('trS').textContent=plain(srcOf(l));const d=q('trD');d.textContent=plain(l.text);d.style.animation='none';d.offsetWidth;d.style.animation='';
+  const r=document.createElement('div');r.textContent='✔ '+(i+1)+': '+plain(l.text);q('trL').prepend(r);
+  act=i;selSet=new Set([i]);renderGrid();const tr=rows.children[i];if(tr)tr.scrollIntoView({block:'center'})};
+ try{
+  if(AIP.p==='google'){for(const i of ids){if(stop)break;show(i,await gtx(srcOf(doc.lines[i]),ac.signal))}}
+  else for(let k=0;k<N&&!stop;k+=20){const ch=ids.slice(k,k+20);
+   const list=ch.map(i=>({id:i,speaker:doc.lines[i].actor||undefined,text:srcOf(doc.lines[i])}));
+   const prevI=ch[0]-1,prev=prevI>=0?srcOf(doc.lines[prevI])+(isUT(doc.lines[prevI])?'':' => '+doc.lines[prevI].text):'';
+   const p=AI_RULES+glossTxt()+(prev?'\n\nPrevious line: '+prev:'')+'\n\nTranslate each item. Reply ONLY with a JSON array of {"id":number,"he":string}, same ids, same order.\n'+JSON.stringify(list);
+   const r=await aiCall(p,ac.signal);const m=r.text.match(/\[[\s\S]*\]/);const arr=m?JSON.parse(m[0]):[];
+   for(const o of arr){if(stop)break;if(ch.includes(o.id)&&typeof o.he==='string'){show(o.id,o.he);await new Promise(r=>setTimeout(r,40))}}}
+ }catch(e){if(!stop)toast(aiErr(e))}
+ touch();loadEdit();
+ const q=s=>document.getElementById(s);if(q('trH')){q('trSp').style.display='none';q('trH').textContent=stop?'נעצר. תורגמו '+done+' שורות':'🎉 הסתיים! תורגמו '+done+' שורות';q('trE').textContent='בזמן '+Math.round((Date.now()-t0)/1000)+' שניות';$('#dF').innerHTML='';const b=document.createElement('button');b.className='p';b.textContent='סגור';b.onclick=()=>dlg.close();$('#dF').append(b)}
 }
 async function spellDlg(){
 
