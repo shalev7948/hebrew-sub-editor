@@ -771,7 +771,7 @@ function accDlg(after){
  $('#acGo').onclick=go;[$('#acC'),$('#acW')].forEach(i=>i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}});
  $('#acFree').onclick=e=>{e.preventDefault();SET.ai='google';applySet();dlg.close();if(after)after()};
  setTimeout(()=>$('#acC').focus(),50);
- gInit().then(ok=>{const b=$('#gBtn');if(!b)return;if(!ok){b.style.display='none';document.querySelector('.acor').style.display='none';return}b.innerHTML='';
+ gInit().then(ok=>{const b=$('#gBtn');if(!b||b.dataset.done)return;b.dataset.done=1;if(!ok){b.style.display='none';document.querySelector('.acor').style.display='none';return}b.innerHTML='';
   google.accounts.id.initialize({client_id:GCID,callback:async r=>{m.style.color='';m.textContent='מתחבר עם גוגל…';try{const j=await srv('/api/google',{credential:r.credential,device:devId});if(j.token)return done(j);gCred=r.credential;m.textContent='';const n=$('#gNeed');n.style.display='';n.innerHTML='👋 שלום '+esc(j.name||j.email)+'! זו הפעם הראשונה שלך.<br>כתוב למטה את <b>קוד הגישה</b> שקיבלת. אחרי זה תיכנס עם גוגל בלי קוד, מכל מחשב.';$('#acC').placeholder='קוד גישה';$('#acW').style.display='none';$('#acC').focus()}catch(e){m.textContent=e.message||'הכניסה עם גוגל נכשלה'}}});
   google.accounts.id.renderButton(b,{theme:'outline',size:'large',text:'continue_with',shape:'pill',locale:'he',width:320})});
 }
@@ -1029,6 +1029,7 @@ if(QS.get('import')){try{const im=JSON.parse(sessionStorage.getItem('heb-sub-imp
 </script>
 </body>
 </html>
+
 
 
 
