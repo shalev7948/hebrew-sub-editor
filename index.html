@@ -899,7 +899,7 @@ window.addEventListener('beforeunload',()=>{if(dirty&&db)saveCloud()});
 /* ---------- start ---------- */
 let last=null;try{last=JSON.parse(localStorage.getItem('heb-sub-last')||'null')}catch(e){}
 if(last&&last.d&&last.d.lines&&last.d.lines.length){doc=last.d;projId=last.projId;projName=last.projName||projName}
-else{doc=newDoc();doc.lines=[line(1200,3400,'Big news!'),line(3600,6100,'What happened? Why is everyone running?'),line(6300,8800,'{\\i1}I heard something came from the sea.{\\i0}'),line(9000,11500,'Let\'s go see, quick!')];doc.lines.forEach(l=>l.orig=l.text);doc.lines[0].text='חדשות גדולות!';doc.lines[1].text='מה קרה? למה כולם רצים?';projName='דוגמה'}
+else{doc=newDoc();doc.lines=[line(0,5000,'')];projName='ללא שם'}
 document.body.classList.add('novid');syncToggles();renderGrid();loadEdit();sizeWave();
 }
 </script>
