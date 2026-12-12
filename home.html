@@ -1,0 +1,215 @@
+﻿<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>דף הבית — עורך כתוביות (בטא)</title>
+<style>
+:root{--bg:#f0f0f0;--card:#fff;--card2:#e8ecf5;--line:#d0d4dc;--txt:#1d2230;--mute:#6b7385;--acc:#2f6bff;--ok:#1fa463;--bad:#d63b3b}
+html[data-mode=dark]{--bg:#16181d;--card:#22252c;--card2:#2c3039;--line:#373c47;--txt:#e9ecf3;--mute:#9aa2b3;--acc:#5b8cff}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:var(--bg);color:var(--txt);line-height:1.5}
+a{color:var(--acc);text-decoration:none}
+.top{background:var(--card);border-bottom:1px solid var(--line)}
+.top .in{max-width:1080px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-weight:700;font-size:18px}
+.beta{background:var(--acc);color:#fff;font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;margin-inline-start:6px}
+.sp{flex:1}
+.btn{border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:6px;padding:6px 14px;font-weight:600;cursor:pointer;font-size:14px;font-family:inherit}
+.btn.o{background:transparent;color:var(--acc)}
+.mode{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:6px;padding:5px 9px;cursor:pointer}
+.wrap{max-width:1080px;margin:0 auto;padding:20px}
+h1{font-size:24px;margin:8px 0 2px}
+.sub{color:var(--mute);margin:0 0 18px}
+.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:20px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;color:var(--txt);display:block;transition:.15s}
+.q:hover{border-color:var(--acc);transform:translateY(-1px)}
+.q .i{font-size:22px}.q b{display:block;margin-top:4px}.q small{color:var(--mute);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q.main{background:var(--acc);border-color:var(--acc);color:#fff}.q.main small{color:#dfe7ff}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:24px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.st .n{font-size:22px;font-weight:700}.st small{color:var(--mute)}
+.bar2{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.bar2 h2{margin:0;font-size:18px;flex:1}
+.search{padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--txt);font-size:14px;min-width:220px;font-family:inherit}
+.tabs{display:flex;gap:4px;background:var(--card2);padding:3px;border-radius:8px}
+.tabs button{border:0;background:transparent;color:var(--txt);padding:5px 12px;border-radius:6px;cursor:pointer;font-family:inherit;font-size:14px}
+.tabs button.on{background:var(--card);font-weight:700;box-shadow:0 1px 2px #0002}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-bottom:28px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;position:relative}
+.item:hover{border-color:var(--acc)}
+.item .nm{font-weight:700;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--txt);padding-inline-end:24px}
+.item small{color:var(--mute);display:block;margin-top:2px}
+.tag{font-size:11px;padding:1px 7px;border-radius:999px;background:var(--card2);color:var(--mute);margin-inline-start:4px}
+.bar{height:5px;background:var(--card2);border-radius:9px;margin:8px 0;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok)}
+.acts{display:flex;gap:6px}
+.acts button,.acts a{font-size:13px;border:1px solid var(--line);background:transparent;color:var(--txt);border-radius:6px;padding:3px 9px;cursor:pointer;font-family:inherit}
+.acts .op{background:var(--acc);border-color:var(--acc);color:#fff}
+.acts button:hover{border-color:var(--acc)}
+.acts .del:hover{border-color:var(--bad);color:var(--bad)}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:18px;color:var(--mute);grid-column:1/-1}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:700px){.two{grid-template-columns:1fr}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.box h3{margin:0 0 6px;font-size:16px}
+.box ul{margin:0;padding-inline-start:20px}.box li{margin:3px 0}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:9px 18px;border-radius:8px;opacity:0;transition:.2s;pointer-events:none}
+.toast.on{opacity:1}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--mute);margin-bottom:20px;cursor:pointer;background:var(--card);transition:.15s}
+.drop.on,.drop:hover{border-color:var(--acc);color:var(--acc)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chips button{border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:999px;padding:3px 12px;cursor:pointer;font-family:inherit;font-size:13px}
+.chips button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.pin{position:absolute;top:8px;left:10px;border:0;background:transparent;cursor:pointer;font-size:15px;opacity:.35}
+.pin.on{opacity:1}
+.item.pinned{border-color:#f0b400}
+.week{display:flex;align-items:flex-end;gap:8px;height:110px;margin-top:8px}
+.week div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:12px;color:var(--mute)}
+.week i{display:block;width:100%;max-width:34px;background:var(--acc);border-radius:4px 4px 0 0;min-height:2px}
+.week b{font-size:11px;color:var(--txt)}
+footer{text-align:center;color:var(--mute);font-size:13px;padding:24px 0}
+</style>
+</head>
+<body>
+<div class="top"><div class="in">
+<div class="logo">🎬 עורך כתוביות<span class="beta">BETA</span></div>
+<div class="sp"></div>
+<span id="acc" style="color:var(--mute);font-size:14px"></span>
+<button class="mode" id="mode" title="בהיר / כהה">🌙</button>
+<a class="btn o" href="./team.html">👥 מרכז עובדים</a> <a class="btn" href="./index.html">← לעורך</a>
+</div></div>
+
+<div class="wrap">
+<h1 id="hello">שלום! 👋</h1>
+<p class="sub">כל העבודות שלך במקום אחד</p>
+
+<div class="quick">
+<a class="q main" id="cont" href="./index.html"><div class="i">▶️</div><b>להמשיך מאיפה שעצרתי</b><small id="contSub">חוזרים לעבודה האחרונה</small></a>
+<a class="q" href="./index.html?new=1"><div class="i">➕</div><b>פרויקט חדש</b><small>מתחילים דף נקי</small></a>
+<a class="q" href="./index.html?new=1"><div class="i">📂</div><b>לפתוח קובץ</b><small>SRT / ASS מהמחשב</small></a>
+<a class="q" href="./index.html"><div class="i">✨</div><b>לתרגם פרק</b><small>תרגום חכם בלחיצה</small></a>
+</div>
+
+<div class="stats">
+<div class="st"><div class="n" id="sProj">0</div><small>פרויקטים</small></div>
+<div class="st"><div class="n" id="sLines">0</div><small>שורות</small></div>
+<div class="st"><div class="n" id="sDone">0</div><small>שורות בעברית</small></div>
+<div class="st"><div class="n" id="sPct">0%</div><small>הושלם בסך הכול</small></div>
+</div>
+
+<div class="two" style="margin-bottom:20px">
+<div class="drop" id="drop" style="margin:0;display:flex;flex-direction:column;justify-content:center">📥 <b>גרור לכאן קובץ כתוביות</b><small>או לחץ לבחירה · SRT / ASS</small><input type="file" id="file" accept=".srt,.ass,.ssa" hidden></div>
+<div class="box"><h3>📈 השבוע שלך <small id="wkSum" style="color:var(--mute);font-weight:400"></small></h3><div class="week" id="week"></div></div>
+</div>
+<div class="bar2">
+<h2>📁 העבודות שלי</h2>
+<div class="tabs" id="tabs"><button data-t="all" class="on">הכול</button><button data-t="local">🕘 אחרונות</button><button data-t="cloud">☁️ בענן</button></div>
+<input class="search" id="q" placeholder="🔍 חיפוש לפי שם…">
+</div>
+<div class="chips" id="chips"></div><div class="list" id="list"></div>
+
+<div class="two">
+<div class="box"><h3>🆕 מה חדש</h3><ul>
+<li>תרגום חכם: Gemini, ואם הוא לא זמין עוברים ל-Groq ואז ל-Google</li>
+<li>שמירה אוטומטית בענן כשמחוברים</li>
+<li>דף בית עם חיפוש, תיקיות, הצמדה, גרירת קבצים וגרף שבועי</li>
+</ul></div>
+<div class="box"><h3>💡 טיפים</h3><ul>
+<li>תרגום נעצר? לוחצים שוב "✨ תרגם את כל הפרק" והוא ממשיך</li>
+<li>מתחברים עם אותו חשבון ורואים את הענן מכל מחשב</li>
+<li>Ctrl+Z מבטל את השינוי האחרון</li>
+</ul></div>
+</div>
+
+<footer>עורך כתוביות בעברית · גרסת בטא</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const SRV='https://hebsub-translate.shalev7948.workers.dev';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ago=t=>{const m=Math.round((Date.now()-t)/60000);if(m<1)return'עכשיו';if(m<60)return'לפני '+m+' דק׳';const h=Math.round(m/60);if(h<24)return'לפני '+h+' שע׳';const d=Math.round(h/24);return d<30?'לפני '+d+' ימים':new Date(t).toLocaleDateString('he-IL')};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)};
+let ls=null;try{ls=window.localStorage}catch(e){}
+const read=k=>{try{return JSON.parse(ls.getItem(k)||'null')}catch(e){return null}};
+const write=(k,v)=>{try{ls.setItem(k,JSON.stringify(v))}catch(e){}};
+
+/* theme: same as editor setting */
+const SET=read('heb-sub-set')||{};
+function mode(){const m=SET.mode==='system'||!SET.mode?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):SET.mode;document.documentElement.dataset.mode=m;$('#mode').textContent=m==='dark'?'☀️':'🌙'}
+mode();$('#mode').onclick=()=>{SET.mode=document.documentElement.dataset.mode==='dark'?'light':'dark';write('heb-sub-set',SET);mode()};
+
+/* account */
+let acc=read('heb-sub-acc');if(acc&&acc.exp<Date.now())acc=null;
+$('#acc').innerHTML=acc?'✅ '+(acc.kind==='acct'?esc(acc.name):'מחובר')+' · עד '+new Date(acc.exp).toLocaleDateString('he-IL'):'<a href="./index.html">🔑 להתחבר לענן</a>';
+if(acc&&acc.kind==='acct')$('#hello').textContent='שלום '+acc.name+'! 👋';
+const api=async b=>{const r=await fetch(SRV+'/api/files',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:acc.token,...b})});const j=await r.json().catch(()=>({}));if(!r.ok)throw j;return j};
+
+let rec=(read('heb-sub-recent')||[]).filter(x=>x&&x.id),cloud=null,tab='all',cloudErr='',folder='';
+const META=read('heb-sub-meta')||{};const meta=id=>META[id]||(META[id]={});const saveMeta=()=>write('heb-sub-meta',META);
+function chips(){const fs=[...new Set(Object.values(META).map(m=>m.folder).filter(Boolean))].sort();if(folder&&!fs.includes(folder))folder='';
+ $('#chips').innerHTML=fs.length?['<button data-f="" class="'+(folder?'':'on')+'">📁 כל התיקיות</button>',...fs.map(f=>`<button data-f="${esc(f)}" class="${f===folder?'on':''}">📁 ${esc(f)}</button>`)].join(''):''}
+$('#chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;folder=b.dataset.f;render()};
+function week(){const P=read('heb-sub-prog')||{days:{}},D=P.days||{},out=[],nm=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
+ for(let i=6;i>=0;i--){const d=new Date(Date.now()-i*864e5);out.push({k:d.toISOString().slice(0,10),l:i?nm[d.getDay()]:'היום'})}
+ const mx=Math.max(1,...out.map(o=>D[o.k]||0)),tot=out.reduce((s,o)=>s+(D[o.k]||0),0);
+ $('#wkSum').textContent=tot?'· '+tot.toLocaleString('he-IL')+' שורות תורגמו':'· עוד לא תרגמת השבוע';
+ $('#week').innerHTML=out.map(o=>{const n=D[o.k]||0;return`<div><b>${n||''}</b><i style="height:${Math.round(85*n/mx)}%"></i>${o.l}</div>`}).join('')}
+week();
+const drop=$('#drop');drop.onclick=()=>$('#file').click();
+function imp(f){if(!f)return;if(!/\.(srt|ass|ssa)$/i.test(f.name)){toast('אפשר רק קבצי SRT או ASS');return}f.text().then(t=>{try{sessionStorage.setItem('heb-sub-import',JSON.stringify({name:f.name,text:t}));location.href='./index.html?import=1'}catch(e){toast('הקובץ גדול מדי, פתח אותו מהעורך')}})}
+$('#file').onchange=e=>imp(e.target.files[0]);
+['dragenter','dragover'].forEach(n=>addEventListener(n,e=>{e.preventDefault();drop.classList.add('on')}));
+['dragleave','drop'].forEach(n=>addEventListener(n,e=>{e.preventDefault();if(n==='drop'||!e.relatedTarget)drop.classList.remove('on')}));
+addEventListener('drop',e=>imp(e.dataTransfer.files[0]));
+
+function render(){
+ const q=$('#q').value.trim().toLowerCase();
+ const m=new Map();
+ if(tab!=='cloud')rec.forEach(v=>m.set(v.id,{...v,local:1}));
+ if(tab!=='local')(cloud||[]).forEach(v=>{const o=m.get(v.id);m.set(v.id,{...(o||{}),...v,local:o?1:0,cloud:1,updated:Math.max(v.updated,o?o.updated:0)})});
+ chips();let a=[...m.values()].map(v=>({...v,pin:!!(META[v.id]||{}).pin,folder:(META[v.id]||{}).folder||''})).filter(v=>!folder||v.folder===folder).sort((x,y)=>(y.pin-x.pin)||(y.updated-x.updated));
+ const all=new Map();rec.forEach(v=>all.set(v.id,v));(cloud||[]).forEach(v=>all.set(v.id,v));const A=[...all.values()];
+ const L=A.reduce((s,v)=>s+(+v.count||0),0),D=A.reduce((s,v)=>s+(+v.done||0),0);
+ $('#sProj').textContent=A.length;$('#sLines').textContent=L.toLocaleString('he-IL');$('#sDone').textContent=D.toLocaleString('he-IL');$('#sPct').textContent=(L?Math.round(100*D/L):0)+'%';
+ if(q)a=a.filter(v=>String(v.name||'').toLowerCase().includes(q));
+ let empty='';
+ if(!a.length){
+  if(q)empty='לא נמצא פרויקט בשם הזה.';
+  else if(tab==='cloud'&&!acc)empty='כדי לשמור בענן ולראות את העבודות מכל מחשב, <a href="./index.html">התחבר עם 🔑 כניסה</a> בעורך.';
+  else if(tab==='cloud'&&cloud===null)empty=cloudErr||'טוען מהענן…';
+  else empty='עוד אין עבודות. <a href="./index.html?new=1">פתח קובץ ראשון</a> והוא יופיע כאן.';
+ }
+ $('#list').innerHTML=a.length?a.map(v=>{const p=v.count?Math.round(100*(v.done||0)/v.count):0;const src=v.cloud?'cloud':'local';
+  return`<div class="item${v.pin?' pinned':''}" data-id="${esc(v.id)}" data-src="${src}"><button class="pin${v.pin?' on':''}" data-a="pin" title="הצמד למעלה">📌</button><span class="nm" title="${esc(v.name)}">${esc(v.name||'ללא שם')}</span><small>${esc(v.count)} שורות · ${ago(v.updated)} ${v.folder?'<span class="tag">📁 '+esc(v.folder)+'</span>':''}${v.cloud?'<span class="tag">☁️ ענן</span>':''}${v.local?'<span class="tag">💻 במחשב</span>':''}</small><div class="bar"><i style="width:${p}%"></i></div><div class="acts"><a class="op" href="./index.html?open=${encodeURIComponent(v.id)}&src=${v.local?'local':'cloud'}">פתח</a><button data-a="ren" title="שינוי שם">✏️</button><button data-a="fold" title="העבר לתיקייה">📁</button>${v.cloud?'<button data-a="dl" title="הורדה">⬇️</button>':''}${v.local&&!v.cloud&&acc?'<button data-a="push" title="העלה לענן">☁️⬆</button>':''}<button data-a="del" class="del">🗑️</button><span style="flex:1"></span><small style="margin:0">${p}%</small></div></div>`}).join(''):`<div class="empty">${empty}</div>`;
+ const r0=rec[0];if(r0){$('#cont').href='./index.html?open='+encodeURIComponent(r0.id)+'&src=local';$('#contSub').textContent=r0.name+' · '+ago(r0.updated)}
+}
+
+$('#list').onclick=async e=>{
+ const b=e.target.closest('button');if(!b)return;const it=b.closest('.item'),id=it.dataset.id,inCloud=(cloud||[]).some(x=>x.id===id),inLocal=rec.some(x=>x.id===id);
+ const name=(rec.find(x=>x.id===id)||(cloud||[]).find(x=>x.id===id)||{}).name||'';
+ if(b.dataset.a==='pin'){meta(id).pin=!meta(id).pin;saveMeta();render();toast(meta(id).pin?'📌 הוצמד למעלה':'ההצמדה בוטלה');return}
+ if(b.dataset.a==='fold'){const n=prompt('לאיזו תיקייה? (למשל שם הסדרה. השאר ריק כדי להוציא מתיקייה)',meta(id).folder||'');if(n===null)return;meta(id).folder=n.trim();saveMeta();render();toast(n.trim()?'הועבר ל-📁 '+n.trim():'הוצא מהתיקייה');return}
+ if(b.dataset.a==='push'){location.href='./index.html?open='+encodeURIComponent(id)+'&src=local&push=1';return}
+ if(b.dataset.a==='ren'){const n=prompt('שם חדש לפרויקט:',name);if(!n||!n.trim()||n===name)return;
+  if(inLocal){rec.forEach(x=>{if(x.id===id)x.name=n.trim()});write('heb-sub-recent',rec);const last=read('heb-sub-last');if(last&&last.projId===id){last.projName=n.trim();write('heb-sub-last',last)}}
+  if(inCloud&&acc){try{const f=(await api({action:'get',id})).file;await api({action:'put',id,name:n.trim(),ass:f.ass,orig:f.orig,count:f.count,done:f.done});cloud.forEach(x=>{if(x.id===id)x.name=n.trim()})}catch(err){toast('לא הצלחתי לשנות שם בענן');return}}
+  render();toast('השם שונה')}
+ if(b.dataset.a==='del'){if(!confirm('למחוק את "'+name+'"?'+(inCloud?'\nהוא יימחק גם מהענן.':'')+'\nאי אפשר לבטל את זה.'))return;
+  if(inCloud&&acc){try{await api({action:'del',id});cloud=cloud.filter(x=>x.id!==id)}catch(err){toast('לא הצלחתי למחוק מהענן');return}}
+  if(inLocal){rec=rec.filter(x=>x.id!==id);write('heb-sub-recent',rec)}
+  render();toast('נמחק')}
+ if(b.dataset.a==='dl'){try{b.disabled=true;const f=(await api({action:'get',id})).file;const u=URL.createObjectURL(new Blob(['﻿'+f.ass],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download=(f.name||'subtitles').replace(/[\\/:*?"<>|]/g,'_')+'.ass';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}catch(err){toast('ההורדה נכשלה')}b.disabled=false}
+};
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;[...$('#tabs').children].forEach(x=>x.classList.toggle('on',x===b));render()};
+$('#q').oninput=render;
+render();
+if(acc)api({action:'list'}).then(j=>{cloud=j.files||[];render()}).catch(()=>{cloud=null;cloudErr='לא הצלחתי לטעון מהענן כרגע. נסה לרענן בעוד רגע.';render()});
+</script>
+</body>
+</html>
+
+
+

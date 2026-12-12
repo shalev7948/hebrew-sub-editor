@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -256,7 +256,7 @@ legend{padding:0 4px}
 </style>
 </head>
 <body>
-<div class="mbar"><nav id="nav" style="display:flex;flex-wrap:wrap"></nav><button data-a="aiBatch" id="trAll" style="margin-inline-start:12px;background:#2f6bff;color:#fff;border:0;border-radius:4px;padding:2px 12px;font-weight:700">✨ תרגם את כל הפרק</button><button id="accBtn" style="margin-inline-start:6px;border:1px solid #2f6bff;color:#2f6bff;background:transparent;border-radius:4px;padding:2px 10px;font-weight:600">🔑 כניסה</button><div class="status"><span id="selc" style="color:#a0309a;font-weight:700"></span><span id="prog"></span><span id="cloud">גיבוי בענן: מתחבר…</span><button id="install">התקן כאפליקציה</button></div></div>
+<div class="mbar"><nav id="nav" style="display:flex;flex-wrap:wrap"></nav><button id="homeBtn" title="דף הבית: עבודות אחרונות וענן" onclick="try{if(typeof saveRecent==='function')saveRecent()}catch(e){};location.href='./home.html'" style="margin-inline-start:12px;border:1px solid #888;background:transparent;color:inherit;border-radius:4px;padding:2px 10px;font-weight:600">🏠 בית</button><button title="מרכז עובדים: קבוצה וענן משותף" onclick="location.href='./team.html'" style="margin-inline-start:6px;border:1px solid #888;background:transparent;color:inherit;border-radius:4px;padding:2px 10px;font-weight:600">👥 צוות</button><button data-a="aiBatch" id="trAll" style="margin-inline-start:12px;background:#2f6bff;color:#fff;border:0;border-radius:4px;padding:2px 12px;font-weight:700">✨ תרגם את כל הפרק</button><button id="accBtn" style="margin-inline-start:6px;border:1px solid #2f6bff;color:#2f6bff;background:transparent;border-radius:4px;padding:2px 10px;font-weight:600">🔑 כניסה</button><div class="status"><span id="selc" style="color:#a0309a;font-weight:700"></span><span id="prog"></span><span id="cloud">גיבוי בענן: מתחבר…</span><button id="install">התקן כאפליקציה</button></div></div>
 <div class="tbar" id="tbar"></div>
 <main>
  <div class="top">
@@ -621,13 +621,13 @@ async function openMkvSubs(f){
  const tr=info.tracks.filter(t=>/S_TEXT|ASS|SSA/i.test(t.codec||''));
  if(!tr.length)return toast('אין בקובץ הזה כתוביות טקסט');
  const go=async t=>{dialog('טוען כתוביות מהקובץ','<p id="mkp">קורא את הקובץ… 0%</p><p style="color:var(--mut)">בקבצים גדולים זה יכול לקחת כמה שניות.</p>',[]);
-  try{const d=await mkvExtract(f,info,t,p=>{const e=$('#mkp');if(e)e.textContent='קורא את הקובץ… '+p+'%'});dlg.close();undo.push(snap());doc=d;doc.lines.forEach(l=>l.orig=l.text);if(!doc.lines.length)doc.lines.push(line(0,5000,''));act=0;selSet=new Set([0]);pend=null;projId=null;projName=f.name.replace(/\.[^.]+$/,'');touch();toast('נטענו '+doc.lines.length+' שורות מהקובץ')}
+  try{const d=await mkvExtract(f,info,t,p=>{const e=$('#mkp');if(e)e.textContent='קורא את הקובץ… '+p+'%'});dlg.close();undo.push(snap());doc=d;doc.lines.forEach(l=>l.orig=l.text);if(!doc.lines.length)doc.lines.push(line(0,5000,''));act=0;selSet=new Set([0]);pend=null;projId=null;try{projScope=''}catch(e){};projName=f.name.replace(/\.[^.]+$/,'');touch();toast('נטענו '+doc.lines.length+' שורות מהקובץ')}
   catch(e){dlg.close();toast('שגיאה בקריאת הכתוביות מהקובץ')}};
  if(tr.length===1)return go(tr[0]);
  dialog('בחר ערוץ כתוביות',`<p>בקובץ יש כמה ערוצי כתוביות. איזה לטעון?</p><div class="pl">${tr.map((t,i)=>`<button data-t="${i}"><span>${esc(t.name||'ערוץ '+t.num)}</span><small>${esc(t.lang||'')} · ${esc((t.codec||'').replace('S_TEXT/',''))}</small></button>`).join('')}</div>`,[['ביטול',()=>{}]]);
  $('#dB').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>go(tr[+b.dataset.t]));
 }
-async function openSub(f){if(/\.(mkv|mks|webm)$/i.test(f.name))return openMkvSubs(f);const t=await f.text();undo.push(snap());doc=/\.srt$/i.test(f.name)?parseSRT(t):parseASS(t);doc.lines.forEach(l=>l.orig=l.text);act=0;selSet=new Set([0]);pend=null;projId=null;projName=f.name.replace(/\.[^.]+$/,'');touch();toast('נפתח: '+f.name)}
+async function openSub(f){if(/\.(mkv|mks|webm)$/i.test(f.name))return openMkvSubs(f);const t=await f.text();undo.push(snap());doc=/\.srt$/i.test(f.name)?parseSRT(t):parseASS(t);doc.lines.forEach(l=>l.orig=l.text);act=0;selSet=new Set([0]);pend=null;projId=null;try{projScope=''}catch(e){};projName=f.name.replace(/\.[^.]+$/,'');touch();toast('נפתח: '+f.name)}
 function showAV(on){document.body.classList.toggle('novid',!on);requestAnimationFrame(()=>{sizeWave();renderSubs()})}
 function openVid(f){vid.src=URL.createObjectURL(f);showAV(true);loadAudio(f);
  if(/\.(mkv|webm)$/i.test(f.name))mkvTracks(f).then(info=>{if(info.tracks.some(t=>/S_TEXT|ASS|SSA/i.test(t.codec||'')))dialog('כתוביות בקובץ הווידאו','<p>בקובץ הזה יש כתוביות. לטעון אותן לעורך?</p><p style="color:var(--mut)">זה יחליף את הכתוביות שפתוחות עכשיו (אפשר לבטל עם Ctrl+Z).</p>',[['טען כתוביות',()=>{setTimeout(()=>openMkvSubs(f),0)},1],['לא עכשיו',()=>{}]])}).catch(()=>{})}
@@ -711,13 +711,20 @@ function keysDlg(){
 
 /* ---------- cloud backup ---------- */
 let db=null,uid=null,saveTimer=null;const cloud=$('#cloud');
-function scheduleSave(){try{localStorage.setItem('heb-sub-last',JSON.stringify({d:doc,projId,projName}))}catch(e){}if(!db)return;clearTimeout(saveTimer);cloud.textContent='גיבוי בענן: ממתין…';saveTimer=setTimeout(saveCloud,3000)}
+let recTimer=null;function saveRecent(){if(!projId)projId='p'+Date.now().toString(36);if(!doc.lines.some(l=>l.text||l.orig))return;try{let r=JSON.parse(localStorage.getItem('heb-sub-recent')||'[]').filter(x=>x.id!==projId);r.unshift({id:projId,name:projName,count:doc.lines.length,done:doc.lines.filter(l=>l.text&&/[֐-׿]/.test(l.text)).length,updated:Date.now(),d:doc});try{const P=JSON.parse(localStorage.getItem('heb-sub-prog')||'{"last":{},"days":{}}'),dn=r[0].done,dl=dn-(P.last[projId]??dn),dy=new Date().toISOString().slice(0,10);if(dl>0)P.days[dy]=(P.days[dy]||0)+dl;P.last[projId]=dn;Object.keys(P.days).sort().slice(0,-60).forEach(k=>delete P.days[k]);localStorage.setItem('heb-sub-prog',JSON.stringify(P))}catch(e){}
+r=r.slice(0,12);for(;r.length;){try{localStorage.setItem('heb-sub-recent',JSON.stringify(r));break}catch(e){r.pop()}}}catch(e){}}
+let srvTimer=null,projScope='';function scheduleSrv(){try{if(db||!ACC||!SRV)return}catch(e){return}clearTimeout(srvTimer);cloud.textContent='גיבוי בענן: ממתין…';srvTimer=setTimeout(saveSrv,4000)}
+async function saveSrv(){if(!ACC)return;if(!projId)projId='p'+Date.now().toString(36);try{cloud.textContent='גיבוי בענן: שומר…';await srv('/api/files',{token:ACC.token,scope:projScope,action:'put',id:projId,name:projName,ass:toASS(doc,false),orig:JSON.stringify(doc.lines.map(l=>l.orig||'')),count:doc.lines.length,done:doc.lines.filter(l=>l.text&&/[֐-׿]/.test(l.text)).length});dirty=false;const t=new Date();cloud.innerHTML='גיבוי בענן: <b>נשמר '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')+'</b>'}catch(e){cloud.textContent='גיבוי בענן: נכשל, מנסה שוב';if(e.code!=='auth'){clearTimeout(srvTimer);srvTimer=setTimeout(saveSrv,30000)}}}
+function scheduleSave(){try{localStorage.setItem('heb-sub-last',JSON.stringify({d:doc,projId,projName}))}catch(e){}clearTimeout(recTimer);recTimer=setTimeout(saveRecent,1500);scheduleSrv();if(!db)return;clearTimeout(saveTimer);cloud.textContent='גיבוי בענן: ממתין…';saveTimer=setTimeout(saveCloud,3000)}
 async function saveCloud(){if(!db||!uid)return;if(!projId)projId='p'+Date.now().toString(36);
  try{cloud.textContent='גיבוי בענן: שומר…';await db.doc('data/users/'+uid+'/projects/'+projId).set({name:projName,ass:toASS(doc,false),orig:JSON.stringify(doc.lines.map(l=>l.orig||'')),count:doc.lines.length,updated:Date.now()});dirty=false;
   const t=new Date();cloud.innerHTML='גיבוי בענן: <b>נשמר '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')+'</b>';document.title=projName+' - עורך כתוביות עברית'}
  catch(e){cloud.textContent='גיבוי בענן: נכשל, מנסה שוב';clearTimeout(saveTimer);saveTimer=setTimeout(saveCloud,20000)}}
 async function projectsDlg(){
- if(!db){dialog('פרויקטים בענן','<p>הגיבוי בענן זמין רק כשמחוברים לחשבון Claude.</p>',[['סגור',()=>{}]]);return}
+ if(!db&&ACC&&SRV){dialog('פרויקטים בענן','<p>טוען…</p>',[['סגור',()=>{}]]);try{const j=await srv('/api/files',{token:ACC.token,action:'list'});if(!j.files.length){$('#dB').innerHTML='<p>עדיין אין פרויקטים שמורים. כל שינוי נשמר כאן אוטומטית.</p>';return}
+  $('#dB').innerHTML='<div class="pl">'+j.files.map(v=>{const d=new Date(v.updated);return`<button data-p="${esc(v.id)}"><span>${esc(v.name)}</span><small>${esc(v.count)} שורות · ${d.toLocaleDateString('he-IL')} ${d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}</small></button>`}).join('')+'</div>';
+  $('#dB').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{dlg.close();openSrv(b.dataset.p)})}catch(e){$('#dB').innerHTML='<p>לא הצלחתי לטעון את הפרויקטים. נסה שוב בעוד רגע.</p>'}return}
+ if(!db){dialog('פרויקטים בענן','<p>כדי לשמור בענן צריך להתחבר עם 🔑 כניסה.</p>',[['סגור',()=>{}]]);return}
  dialog('פרויקטים בענן','<p>טוען…</p>',[['סגור',()=>{}]]);
  try{const q=await db.collection('data/users/'+uid+'/projects').orderBy('updated','desc').limit(100).get();
   if(!q.docs.length){$('#dB').innerHTML='<p>עדיין אין פרויקטים שמורים. כל שינוי נשמר כאן אוטומטית.</p>';return}
@@ -741,7 +748,7 @@ const AIP={get p(){return SET.ai==='server'&&!SRV?'google':(SET.ai||'google')}};
 const SRV='https://hebsub-translate.shalev7948.workers.dev';/* translation server address, set after deploy */
 let ACC=null;try{ACC=JSON.parse(localStorage.getItem('heb-sub-acc')||'null')}catch(e){}if(ACC&&ACC.exp<Date.now())ACC=null;
 const devId=(()=>{let d=localStorage.getItem('heb-sub-dev');if(!d){d=[...crypto.getRandomValues(new Uint8Array(12))].map(b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('heb-sub-dev',d)}return d})();
-function updAcc(){const b=$('#accBtn');if(!b)return;b.style.display=SRV?'':'none';b.textContent=ACC?'✅ '+(ACC.kind==='acct'?ACC.name:'מחובר'):'🔑 כניסה';b.title=ACC?'גישה פעילה עד '+new Date(ACC.exp).toLocaleString('he-IL'):'כניסה עם קוד גישה או חשבון'}
+function updAcc(){const b=$('#accBtn');if(!b)return;b.style.display=SRV?'':'none';b.textContent=ACC?'✅ '+(ACC.kind!=='code'?ACC.name:'מחובר'):'🔑 כניסה';b.title=ACC?'גישה פעילה עד '+new Date(ACC.exp).toLocaleString('he-IL'):'כניסה עם קוד גישה או חשבון'}
 async function srv(path,body){const r=await fetch(SRV+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({error:'אין תשובה מהשרת'}));if(!r.ok)throw{code:j.code||(r.status===401?'auth':'api'),message:j.error,status:r.status};return j}
 function setAcc(j){ACC=j&&{token:j.token,exp:j.exp,kind:j.kind,name:j.name};try{ACC?localStorage.setItem('heb-sub-acc',JSON.stringify(ACC)):localStorage.removeItem('heb-sub-acc')}catch(e){}updAcc()}
 function accDlg(after){
@@ -990,8 +997,20 @@ window.addEventListener('beforeunload',()=>{if(dirty&&db)saveCloud()});
 let last=null;try{last=JSON.parse(localStorage.getItem('heb-sub-last')||'null')}catch(e){}
 if(last&&last.d&&last.d.lines&&last.d.lines.length){doc=last.d;projId=last.projId;projName=last.projName||projName}
 else{doc=newDoc();doc.lines=[line(0,5000,'')];projName='ללא שם'}
+const QS=new URLSearchParams(location.search);
+if(QS.get('new')){doc=newDoc();doc.lines=[line(0,5000,'')];projName='ללא שם';projId=null}
+else if(QS.get('open')&&QS.get('src')==='local'){try{const r=JSON.parse(localStorage.getItem('heb-sub-recent')||'[]').find(x=>x.id===QS.get('open'));if(r){doc=r.d;projId=r.id;projName=r.name}}catch(e){}}
+async function openSrv(id,scope){if(!ACC)return;try{const j=await srv('/api/files',{token:ACC.token,scope:scope||'',action:'get',id});projScope=scope||'';const v=j.file;undo.push(snap());doc=parseASS(v.ass);let o=[];try{o=JSON.parse(v.orig||'[]')}catch(e){}doc.lines.forEach((l,i)=>l.orig=o[i]||'');projId=id;projName=v.name;act=0;selSet=new Set([0]);pend=null;touch();toast((projScope?'👥 ':'')+'נפתח: '+v.name)}catch(e){toast('לא הצלחתי לפתוח מהענן')}}
+if(QS.get('open')||QS.get('new')||QS.get('import')||QS.get('teamup'))try{history.replaceState(null,'',location.pathname)}catch(e){}
 document.body.classList.add('novid');syncToggles();renderGrid();loadEdit();sizeWave();
+if(QS.get('open')&&(QS.get('src')==='cloud'||QS.get('src')==='team'))setTimeout(()=>openSrv(QS.get('open'),QS.get('src')==='team'?'team':''),300);
+if(QS.get('push')&&QS.get('src')==='local')setTimeout(async()=>{if(!ACC){toast('צריך להתחבר כדי להעלות לענן');accDlg();return}await saveSrv();toast('☁️ הועלה לענן')},400);
+if(QS.get('teamup'))setTimeout(async()=>{if(!ACC){toast('צריך להתחבר');return}projScope='team';projId='t'+Date.now().toString(36);await saveSrv();toast('👥 הועלה לענן המשותף')},400);
+if(QS.get('import')){try{const im=JSON.parse(sessionStorage.getItem('heb-sub-import')||'null');sessionStorage.removeItem('heb-sub-import');if(im&&im.text)setTimeout(()=>openSub({name:im.name,text:async()=>im.text}),200)}catch(e){}}
 }
 </script>
 </body>
 </html>
+
+
+

@@ -1,0 +1,122 @@
+﻿<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מרכז עובדים — עורך כתוביות (בטא)</title>
+<style>
+:root{--bg:#f0f0f0;--card:#fff;--card2:#e8ecf5;--line:#d0d4dc;--txt:#1d2230;--mute:#6b7385;--acc:#2f6bff;--ok:#1fa463;--bad:#d63b3b}
+html[data-mode=dark]{--bg:#16181d;--card:#22252c;--card2:#2c3039;--line:#373c47;--txt:#e9ecf3;--mute:#9aa2b3;--acc:#5b8cff}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:var(--bg);color:var(--txt);line-height:1.5}
+a{color:var(--acc);text-decoration:none}
+.top{background:var(--card);border-bottom:1px solid var(--line)}
+.top .in{max-width:1080px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.logo{font-weight:700;font-size:18px}.beta{background:var(--acc);color:#fff;font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;margin-inline-start:6px}
+.sp{flex:1}
+.btn{border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:6px;padding:6px 14px;font-weight:600;cursor:pointer;font-size:14px;font-family:inherit}
+.btn.o{background:transparent;color:var(--acc)}.btn.r{background:transparent;border-color:var(--bad);color:var(--bad)}
+.wrap{max-width:1080px;margin:0 auto;padding:20px}
+h1{font-size:24px;margin:8px 0 2px}.sub{color:var(--mute);margin:0 0 18px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+.box h2{margin:0 0 10px;font-size:18px;display:flex;align-items:center;gap:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:760px){.two{grid-template-columns:1fr}}
+input{padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--txt);font-size:15px;font-family:inherit;width:100%;margin:4px 0 10px}
+.inv{font-family:Consolas,monospace;font-size:22px;font-weight:700;letter-spacing:2px;background:var(--card2);padding:8px 14px;border-radius:8px;display:inline-block;direction:ltr}
+.mem{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.mem:first-child{border-top:0}
+.av{width:36px;height:36px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.mem .nm{font-weight:700}.mem small{color:var(--mute);display:block}
+.tags{display:flex;gap:5px;flex-wrap:wrap}
+.tag{font-size:12px;padding:2px 9px;border-radius:999px;color:#fff;font-weight:600}
+.tg{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.tg button{font-size:12px;border:1px solid var(--line);background:transparent;color:var(--txt);border-radius:999px;padding:2px 9px;cursor:pointer;font-family:inherit}
+.tg button.on{color:#fff;border-color:transparent}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.item{background:var(--card2);border-radius:10px;padding:12px 14px}
+.item b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.item small{color:var(--mute);display:block}
+.bar{height:5px;background:var(--line);border-radius:9px;margin:8px 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+.acts{display:flex;gap:6px}.acts a,.acts button{font-size:13px;border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:6px;padding:3px 9px;cursor:pointer;font-family:inherit}
+.acts a{background:var(--acc);color:#fff;border-color:var(--acc)}
+.empty{color:var(--mute);padding:6px 0}
+.err{color:var(--bad);min-height:20px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:9px 18px;border-radius:8px;opacity:0;transition:.2s;pointer-events:none}.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="top"><div class="in">
+<div class="logo">👥 מרכז עובדים<span class="beta">BETA</span></div><div class="sp"></div>
+<span id="acc" style="color:var(--mute);font-size:14px"></span>
+<a class="btn o" href="./home.html">🏠 בית</a><a class="btn" href="./index.html">← לעורך</a>
+</div></div>
+<div class="wrap" id="app"><p class="empty">טוען…</p></div>
+<div class="toast" id="toast"></div>
+<script>
+const SRV='https://hebsub-translate.shalev7948.workers.dev';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)};
+const ago=t=>{const m=Math.round((Date.now()-t)/60000);if(m<1)return'עכשיו';if(m<60)return'לפני '+m+' דק׳';const h=Math.round(m/60);if(h<24)return'לפני '+h+' שע׳';const d=Math.round(h/24);return d<30?'לפני '+d+' ימים':new Date(t).toLocaleDateString('he-IL')};
+const read=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const SET=read('heb-sub-set')||{};document.documentElement.dataset.mode=SET.mode==='dark'||(SET.mode!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
+const COL=['#2f6bff','#1fa463','#e07b00','#a0309a','#d63b3b','#008b8b','#6b4fd8','#b8860b'];
+const col=t=>{let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return COL[h%COL.length]};
+let acc=read('heb-sub-acc');if(acc&&acc.exp<Date.now())acc=null;
+const setAcc=j=>{acc=j&&{token:j.token,exp:j.exp,kind:j.kind,name:j.name};acc?localStorage.setItem('heb-sub-acc',JSON.stringify(acc)):localStorage.removeItem('heb-sub-acc')};
+async function call(path,b){const r=await fetch(SRV+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:acc&&acc.token,...b})});const j=await r.json().catch(()=>({error:'אין תשובה מהשרת'}));if(!r.ok)throw j;return j}
+const team=b=>call('/api/team',b);
+
+function joinBox(extra){return`<div class="box"><h2>🎟️ הצטרפות לקבוצה</h2><p style="margin:0 0 6px;color:var(--mute)">קיבלת קוד הזמנה ממנהל הקבוצה? כתוב אותו כאן. לא צריך קוד גישה משלך.</p>
+<label>קוד הזמנה</label><input id="jInv" placeholder="ABCDE-12345" style="direction:ltr;text-align:center">
+<label>השם שלך</label><input id="jName" placeholder="איך יקראו לך בקבוצה">
+<div class="err" id="jErr"></div><button class="btn" id="jGo">הצטרף</button>${extra||''}</div>`}
+function bindJoin(){$('#jGo').onclick=async()=>{$('#jErr').textContent='';try{const j=await call('/api/team',{action:'join',invite:$('#jInv').value,name:$('#jName').value,token:undefined});setAcc(j);toast('הצטרפת לקבוצה! 🎉');load()}catch(e){$('#jErr').textContent=e.error||'משהו השתבש'}}}
+
+async function load(){
+ $('#acc').innerHTML=acc?'✅ '+esc(acc.kind==='code'?'מחובר עם קוד':acc.name):'';
+ const app=$('#app');
+ if(!acc){app.innerHTML=`<h1>מרכז עובדים 👥</h1><p class="sub">עובדים יחד על כתוביות: מנהל, תפקידים וענן משותף.</p><div class="two">${joinBox()}<div class="box"><h2>👑 לפתוח קבוצה</h2><p>מי שיש לו קוד גישה או חשבון יכול לפתוח קבוצה ולהזמין אליה אנשים.</p><p style="color:var(--mute)">קודם צריך להתחבר בעורך עם 🔑 כניסה, ואז לחזור לכאן.</p><a class="btn" href="./index.html">להתחברות בעורך</a></div></div>`;bindJoin();return}
+ let info;try{info=await team({action:'info'})}catch(e){if(e.code==='auth'){setAcc(null);return load()}app.innerHTML='<div class="box err">לא הצלחתי לטעון. נסה לרענן.</div>';return}
+ if(!info.team){
+  app.innerHTML=`<h1>מרכז עובדים 👥</h1><p class="sub">עוד אין לך קבוצה.</p><div class="two"><div class="box"><h2>👑 לפתוח קבוצה חדשה</h2><p style="color:var(--mute);margin:0 0 6px">אתה תהיה המנהל. כל מי שתזמין יקבל גישה לענן המשותף ולתרגום החכם דרך הקוד שלך.</p>
+  <label>שם הקבוצה</label><input id="cName" placeholder="למשל: צוות האנימה"><label>השם שלך</label><input id="cMe" value="${esc(acc.kind==='acct'?acc.name:'')}" placeholder="השם שיופיע כמנהל">
+  <div class="err" id="cErr"></div><button class="btn" id="cGo">פתח קבוצה</button></div></div>`;
+  $('#cGo').onclick=async()=>{try{await team({action:'create',name:$('#cName').value||'הקבוצה שלי',me:$('#cMe').value||'מנהל'});toast('הקבוצה נפתחה! 🎉');load()}catch(e){$('#cErr').textContent=e.error||'משהו השתבש'}};
+  return}
+ const T=info.team,boss=info.boss;
+ app.innerHTML=`<h1>${esc(T.name)} ${boss?'<button class="btn o" id="ren" style="font-size:12px;padding:2px 8px">✏️</button>':''}</h1><p class="sub">👑 מנהל: ${esc(T.ownerName)} · ${T.members.length+1} אנשים בקבוצה</p>
+ ${boss?`<div class="box"><h2>🎟️ קוד הזמנה</h2><p style="margin:0 0 8px;color:var(--mute)">שלח את הקוד הזה למי שאתה רוצה בקבוצה. הוא נכנס לדף הזה וכותב את הקוד ואת השם שלו.</p><span class="inv" id="inv">${esc(T.invite)}</span> <button class="btn o" id="cp">📋 העתק</button> <button class="btn o" id="ni">🔄 קוד חדש</button><p style="margin:8px 0 0;font-size:13px;color:var(--mute)">קוד חדש מבטל את הישן. מי שכבר בקבוצה נשאר.</p></div>`:''}
+ <div class="two">
+ <div class="box"><h2>👥 חברי הקבוצה</h2><div id="mems"></div></div>
+ <div class="box"><h2>🏷️ תפקידים</h2><div class="tags" id="deft"></div>${boss?'<p style="margin:10px 0 0;font-size:13px;color:var(--mute)">לחץ על תפקיד ליד אדם כדי לתת או להוריד. </p><button class="btn o" id="edt" style="margin-top:8px">✏️ עריכת רשימת התפקידים</button>':''}</div>
+ </div>
+ <div class="box"><h2>☁️ ענן משותף <small style="font-weight:400;color:var(--mute)">כל מי שבקבוצה רואה ועורך</small><span class="sp"></span><button class="btn o" id="up">⬆️ העלה את העבודה הנוכחית</button></h2><div class="list" id="files"><p class="empty">טוען…</p></div></div>
+ ${boss?'':'<button class="btn r" id="leave">יציאה מהקבוצה</button>'}`;
+ $('#deft').innerHTML=T.tags.map(t=>`<span class="tag" style="background:${col(t)}">${esc(t)}</span>`).join('')||'<span class="empty">אין תפקידים</span>';
+ const memRow=(m,isBoss)=>`<div class="mem"><div class="av" style="background:${col(m.name)}">${esc(m.name.slice(0,1))}</div><div style="flex:1;min-width:140px"><span class="nm">${esc(m.name)}</span>${isBoss?' 👑':''}${m.id===info.me?' <small style="display:inline">(אתה)</small>':''}<small>${isBoss?'מנהל הקבוצה':'הצטרף '+ago(m.joined)}</small>
+  ${boss&&!isBoss?`<div class="tg" data-m="${esc(m.id)}">${T.tags.map(t=>{const on=m.tags.includes(t);return`<button data-t="${esc(t)}" class="${on?'on':''}" style="${on?'background:'+col(t):''}">${esc(t)}</button>`}).join('')}</div>`:`<div class="tags" style="margin-top:4px">${(m.tags||[]).map(t=>`<span class="tag" style="background:${col(t)}">${esc(t)}</span>`).join('')}</div>`}</div>
+  ${boss&&!isBoss?`<button class="btn r" data-kick="${esc(m.id)}" style="font-size:12px;padding:2px 8px">הוצא</button>`:''}</div>`;
+ $('#mems').innerHTML=memRow({name:T.ownerName,tags:['מנהל'],id:'boss'},true)+(T.members.map(m=>memRow(m,false)).join('')||'<p class="empty">עוד אין חברים. שלח להם את קוד ההזמנה.</p>');
+ $('#mems').onclick=async e=>{const k=e.target.closest('[data-kick]');if(k){const m=T.members.find(x=>x.id===k.dataset.kick);if(!confirm('להוציא את '+m.name+' מהקבוצה?'))return;await team({action:'kick',mid:m.id});toast('הוצא');return load()}
+  const b=e.target.closest('.tg button');if(!b)return;const mid=b.parentElement.dataset.m,m=T.members.find(x=>x.id===mid),t=b.dataset.t;m.tags=m.tags.includes(t)?m.tags.filter(x=>x!==t):[...m.tags,t];
+  b.classList.toggle('on');b.style.background=b.classList.contains('on')?col(t):'';try{await team({action:'tags',mid,tags:m.tags})}catch(err){toast('לא נשמר')}};
+ if(boss){
+  $('#cp').onclick=()=>{navigator.clipboard.writeText(T.invite).then(()=>toast('הקוד הועתק'),()=>toast('סמן והעתק ידנית'))};
+  $('#ni').onclick=async()=>{if(!confirm('ליצור קוד הזמנה חדש? הקוד הישן יפסיק לעבוד.'))return;const j=await team({action:'newinvite'});$('#inv').textContent=T.invite=j.invite;toast('נוצר קוד חדש')};
+  $('#ren').onclick=async()=>{const n=prompt('שם חדש לקבוצה:',T.name);if(n&&n.trim()){await team({action:'rename',name:n.trim()});load()}};
+  $('#edt').onclick=async()=>{const n=prompt('כתוב את התפקידים, מופרדים בפסיק:',T.tags.join(', '));if(n===null)return;await team({action:'deftags',tags:n.split(/[,،]/)});load()};
+ }else $('#leave').onclick=async()=>{if(!confirm('לצאת מהקבוצה? לא תוכל לחזור בלי קוד הזמנה.'))return;await team({action:'leave'});setAcc(null);toast('יצאת מהקבוצה');load()};
+ $('#up').onclick=()=>{const l=read('heb-sub-last');if(!l||!l.d){toast('אין עבודה פתוחה בעורך');return}location.href='./index.html?teamup=1'};
+ files();
+}
+async function files(){
+ try{const j=await call('/api/files',{scope:'team',action:'list'});const f=j.files||[];
+  $('#files').innerHTML=f.length?f.map(v=>{const p=v.count?Math.round(100*(v.done||0)/v.count):0;return`<div class="item"><b title="${esc(v.name)}">${esc(v.name)}</b><small>${esc(v.count)} שורות · ${ago(v.updated)}${v.by?' · ✍️ '+esc(v.by):''}</small><div class="bar"><i style="width:${p}%"></i></div><div class="acts"><a href="./index.html?open=${encodeURIComponent(v.id)}&src=team">פתח</a><span style="flex:1"></span><small style="margin:0">${p}%</small><button data-del="${esc(v.id)}" title="מחק">🗑️</button></div></div>`}).join(''):'<p class="empty">הענן המשותף ריק. פתח עבודה בעורך ולחץ "⬆️ העלה את העבודה הנוכחית".</p>';
+  $('#files').onclick=async e=>{const d=e.target.closest('[data-del]');if(!d)return;const v=f.find(x=>x.id===d.dataset.del);if(!confirm('למחוק את "'+v.name+'" מהענן המשותף? זה יימחק לכל הקבוצה ואי אפשר לבטל.'))return;await call('/api/files',{scope:'team',action:'del',id:v.id});toast('נמחק');files()};
+ }catch(e){$('#files').innerHTML='<p class="empty">לא הצלחתי לטעון את הענן המשותף.</p>'}
+}
+load();
+</script>
+</body>
+</html>
+
