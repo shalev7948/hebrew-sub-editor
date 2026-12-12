@@ -824,12 +824,16 @@ async function aiBatch(){
     const prevI=ch[0]-1,prev=prevI>=0?srcOf(doc.lines[prevI]):'';
     const p=AI_RULES+glossTxt()+(prev?'\n\nPrevious line (context only): '+prev:'')+'\n\nTranslate each item. Reply ONLY with a JSON array of {"id":number,"he":string}, same ids, same order.\n'+JSON.stringify(list);
     const r=await aiCall(p,ac.signal);const m=r.text.match(/\[[\s\S]*\]/);let arr=[];try{arr=m?JSON.parse(m[0]):[]}catch(e){}
-    for(const o of arr){if(stop)break;const id=+o.id;if(ch.includes(id)&&typeof o.he==='string')show(id,o.he)}};
-   const worker=async()=>{while(!stop&&!err&&next<chunks.length){const ch=chunks[next++];try{await one(ch)}catch(e){err=e}}};
-   await Promise.all([worker(),worker(),worker()]);if(err)throw err}
+    const got=new Set();for(const o of arr){if(stop)break;const id=+o.id;if(ch.includes(id)&&!got.has(id)&&typeof o.he==='string'&&o.he.trim()){got.add(id);show(id,o.he)}}
+    return ch.filter(i=>!got.has(i))};
+   const worker=async()=>{while(!stop&&next<chunks.length){let ch=chunks[next++];
+    for(let a=0;a<4&&ch.length&&!stop;a++){try{ch=await one(ch)}catch(e){if(stop)break;err=e;await slp(3000*(a+1))}}
+    if(ch.length&&!stop)fails+=ch.length}};
+   let fails=0;await Promise.all([worker(),worker(),worker()]);
+   if(fails&&!stop){trNote=null;toast('⚠️ '+fails+' שורות לא תורגמו'+(err?' ('+aiErr(err)+')':'')+'. לחץ שוב על "תרגם את כל הפרק" כדי להשלים אותן')}}
  }catch(e){if(!stop)toast(aiErr(e))}
  touch();loadEdit();
- const q=s=>document.getElementById(s);if(q('trH')){q('trSp').style.display='none';q('trH').textContent=stop?'נעצר. תורגמו '+done+' שורות':'🎉 הסתיים! תורגמו '+done+' שורות';q('trE').textContent='בזמן '+Math.round((Date.now()-t0)/1000)+' שניות';$('#dF').innerHTML='';const b=document.createElement('button');b.className='p';b.textContent='סגור';b.onclick=()=>dlg.close();$('#dF').append(b)}
+ const q=s=>document.getElementById(s);if(q('trH')){q('trSp').style.display='none';q('trH').textContent=stop?'נעצר. תורגמו '+done+' שורות':(done<N?'⚠️ תורגמו '+done+' מתוך '+N+' שורות. לחץ שוב כדי להשלים':'🎉 הסתיים! תורגמו '+done+' שורות');q('trE').textContent='בזמן '+Math.round((Date.now()-t0)/1000)+' שניות';$('#dF').innerHTML='';const b=document.createElement('button');b.className='p';b.textContent='סגור';b.onclick=()=>dlg.close();$('#dF').append(b)}
 }
 async function spellDlg(){
 
