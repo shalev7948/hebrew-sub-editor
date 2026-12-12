@@ -84,6 +84,33 @@ body.t-studio .tw{border-radius:6px}
 body.t-studio .tw:focus-within{border-color:#e07a1f;box-shadow:0 0 0 2px light-dark(#f6d9b8,#5a3d20)}
 body.t-modern .mbar nav button,body.t-modern .status{color:#e8ecf3}html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column}main{flex:1 1 0;min-height:0!important;height:auto}.gridw{min-height:0}#vwrap{position:relative;flex:1}#vwrap video{position:absolute;inset:0;width:100%;height:100%}
 .top{min-height:0;overflow:hidden}.top>*{min-height:0;overflow:hidden}.audio{flex:0 0 auto!important;height:26vh;min-height:110px;max-height:300px;overflow:hidden}.audio canvas{max-height:100%}#vwrap{min-height:0;overflow:hidden}#vwrap video{max-width:100%;max-height:100%;object-fit:contain}
+body.fsx .tw #hl,body.fsx .tw #txt{font-size:var(--edfs,16px)!important}body.fsx #origWrap .ob{font-size:calc(var(--edfs,16px) - 1px)!important}
+body.dens-c tbody td{height:17px!important;line-height:16px!important;font-size:12px}body.dens-r tbody td{height:28px!important;line-height:27px!important;font-size:14px}
+/* neon theme */
+body.t-neon{--bg:light-dark(#f4f1fb,#12101c);--panel:light-dark(#fff,#1b1828);--ink:light-dark(#1d1530,#ece8ff);--mut:light-dark(#6c6488,#9d96c0);--line:light-dark(#d5cdee,#352f50);--soft:light-dark(#ebe6f8,#241f37);--sel:light-dark(#e6dcff,#3a2a6a);--act:light-dark(#d9c8ff,#4b2f8f);--btn:light-dark(#fff,#241f37);--acc:#a855f7;font:13px/1.45 "Segoe UI",Arial,sans-serif}
+body.t-neon .mbar{background:linear-gradient(90deg,#2a1257,#5b1d8f,#a3207a);border:0}body.t-neon .mbar nav button{color:#fff;background:transparent;border:0}body.t-neon .mbar nav button:hover{background:rgba(255,255,255,.15)}body.t-neon .status{color:#f3d9ff}
+body.t-neon #trAll{background:linear-gradient(90deg,#ec4899,#a855f7)!important;box-shadow:0 0 14px #a855f799}
+body.t-neon button{border-radius:8px;background:var(--btn);border-color:var(--line);color:var(--ink)}
+body.t-neon #tbar{gap:3px;padding:4px 6px}body.t-neon #tbar button{width:30px;height:30px}
+body.t-neon th{background:light-dark(#2a1257,#0c0a14)!important;color:#f0e6ff;border-color:#3d2a6b}
+body.t-neon td{border-right:0;border-bottom:1px solid var(--soft)}
+body.t-neon tr.ac td:first-child{box-shadow:inset 4px 0 0 #ec4899}
+body.t-neon .tw{border-radius:10px}body.t-neon .tw:focus-within{border-color:#a855f7;box-shadow:0 0 0 3px #a855f744,0 0 18px #a855f733}
+body.t-neon input,body.t-neon select{border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+body.t-neon #origWrap .ob{border-inline-start-color:#ec4899!important}body.t-neon .df .p{background:#a855f7;border-color:#a855f7}
+/* ocean theme */
+body.t-ocean{--bg:light-dark(#eef6f7,#0d1a1f);--panel:light-dark(#fff,#13252b);--ink:light-dark(#0f2a30,#e3f3f5);--mut:light-dark(#4f7177,#8fb3b8);--line:light-dark(#bcd9dd,#24434b);--soft:light-dark(#dcedef,#1a3138);--sel:light-dark(#c7ecee,#1d4a52);--act:light-dark(#a8e3e6,#20636b);--btn:light-dark(#fff,#1a3138);--acc:#0ea5a4;font:14px/1.45 "Segoe UI",Arial,sans-serif}
+body.t-ocean .mbar{background:linear-gradient(90deg,#0b4f5c,#0e7c86);border:0}body.t-ocean .mbar nav button{color:#e9fbfc;background:transparent;border:0}body.t-ocean .mbar nav button:hover{background:rgba(255,255,255,.15)}body.t-ocean .status{color:#c9f1f3}
+body.t-ocean #trAll{background:#f59e0b!important;color:#1b1300!important}
+body.t-ocean button{border-radius:6px;background:var(--btn);border-color:var(--line);color:var(--ink)}
+body.t-ocean #tbar{gap:3px;padding:4px 6px}body.t-ocean #tbar button{width:30px;height:30px}
+body.t-ocean th{background:light-dark(#0b4f5c,#08161a)!important;color:#e9fbfc;border-color:#14606c}
+body.t-ocean td{border-right:0;border-bottom:1px solid var(--soft)}body.t-ocean tbody tr:nth-child(even) td{background:light-dark(#f6fbfb,#102025)}
+body.t-ocean tr.sl td,body.t-ocean tr.ac td{background:var(--act)!important}body.t-ocean tr.ac td:first-child{box-shadow:inset 4px 0 0 #f59e0b}
+body.t-ocean .tw{border-radius:8px}body.t-ocean .tw:focus-within{border-color:#0ea5a4;box-shadow:0 0 0 3px #0ea5a444}
+body.t-ocean input,body.t-ocean select{border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+body.t-ocean #origWrap .ob{border-inline-start-color:#0ea5a4!important}body.t-ocean .df .p{background:#0ea5a4;border-color:#0ea5a4}
+:root[data-mode=dark] body.t-neon #tbar button,:root[data-mode=dark] body.t-ocean #tbar button{background:#e9edf3}
 .setg{display:grid;gap:14px}.setg h4{margin:0 0 6px}.opts{display:flex;gap:8px;flex-wrap:wrap}.opts button{flex:1 1 120px;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:2px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font-size:13px}.opts button.on{border-color:#3b6cf6;background:var(--act)}.opts small{color:var(--mut)}*{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.35 Tahoma,"Segoe UI",Arial,sans-serif;overflow:hidden;display:flex;flex-direction:column}
@@ -153,7 +180,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;heigh
 .row .tg button{min-width:26px;padding:0 5px}
 .row .cnt{min-width:34px;text-align:center;border:1px solid var(--line);background:var(--panel);padding:3px 4px;font-variant-numeric:tabular-nums}
 .row .cnt.hi{background:#f6c4c4;color:#000}
-#orig{font-size:13px;background:var(--bg);border:1px solid var(--line);padding:3px 6px;display:none;unicode-bidi:plaintext;white-space:pre-wrap;max-height:58px;overflow:auto}
+#orig{font-size:13px;background:var(--bg);border:1px solid var(--line);padding:3px 6px;unicode-bidi:plaintext;white-space:pre-wrap;max-height:110px;overflow:auto}
 #txt{width:100%;flex:1;min-height:52px;resize:none;background:var(--panel);border:1px solid var(--line);padding:4px 6px;font:16px/1.4 Tahoma,Arial,sans-serif;unicode-bidi:plaintext}
 /* Aegisub default colours (default_config.json) */
 body{font:12px/1.3 "Segoe UI",Tahoma,Arial,sans-serif;background:light-dark(#f0f0f0,#202225)}
@@ -174,6 +201,8 @@ tr.ov td.st{color:#f00}
 .audio{grid-template-columns:minmax(0,1fr) auto}
 .vsl{order:2;background:var(--bg)}
 #origWrap{display:none;flex-direction:column;gap:3px;flex:1}
+#origWrap .oh{display:flex;align-items:center;gap:8px;font-size:12px}#origWrap .oh span{color:var(--mut);flex:1}#origWrap .ctx{direction:ltr;text-align:left;color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:15px}
+#origWrap .ob{text-align:left;border-inline-start:4px solid #3b6cf6!important;border-radius:4px}
 #origWrap .ob{flex:1;min-height:44px;background:var(--panel);border:1px solid var(--line);padding:4px 6px;unicode-bidi:plaintext;white-space:pre-wrap;overflow:auto;font:16px/1.4 Tahoma,Arial,sans-serif}
 .edit button,.abar button,.vbar button{min-height:22px;height:22px;min-width:22px;padding:0 3px;border-radius:2px;background:none;border-color:transparent;display:inline-flex;align-items:center;justify-content:center}
 .edit button:hover,.abar button:hover,.vbar button:hover{border-color:#7eb4ea;background:#e5f1fb}
@@ -254,7 +283,7 @@ legend{padding:0 4px}
      <label><input type="checkbox" id="eShowOrig">הצג מקור</label><button data-a="aiLine" id="aiBtn" title="הצעת תרגום אוטומטי לשורה (Ctrl+K)" style="border-color:var(--line);background:var(--btn);padding:0 8px">✨ הצע תרגום</button></div>
     <div class="tw"><div id="hl" aria-hidden="true"></div><textarea id="txt" lang="he" spellcheck="true" aria-label="טקסט השורה"></textarea></div>
     <div class="row" id="gloss"></div>
-    <div id="origWrap"><div class="ob" id="orig"></div><div class="row"><button data-a="revert">שחזר</button><button data-a="clearLine">נקה</button><button data-a="clearTextOnly">נקה טקסט</button><button data-a="insOrig">הכנס מקור</button></div></div>
+    <div id="origWrap"><div class="oh"><b>🇬🇧 מקור (אנגלית)</b><span id="oInfo"></span><button data-a="copyOrig" title="העתק את המקור">📋 העתק</button></div><div class="ctx" id="oPrev"></div><div class="ob" id="orig" dir="ltr"></div><div class="ctx" id="oNext"></div><div class="row"><button data-a="revert">שחזר</button><button data-a="clearLine">נקה</button><button data-a="clearTextOnly">נקה טקסט</button><button data-a="insOrig">הכנס מקור</button></div></div>
    </section>
   </div>
  </div>
@@ -271,6 +300,7 @@ legend{padding:0 4px}
 
 <script src="icons.js"></script>
 <script>
+const SET={theme:'aegisub',mode:'light',ai:'google',gkey:'',showOrig:'on',ctx:'on',fs:'m',dens:'n',warn:'on',adv:'on'};try{Object.assign(SET,JSON.parse(localStorage.getItem('heb-sub-set')||'{}'))}catch(e){}
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -396,8 +426,11 @@ function loadEdit(){
 }
 txt.addEventListener('scroll',()=>{$('#hl').scrollTop=txt.scrollTop});
 function updCount(){const l=doc.lines[act];const n=l?maxLen(l.text):0;const c=$('#eCnt');c.textContent=n;c.classList.toggle('hi',n>42)}
-function showOrig(){const l=doc.lines[act],o=$('#orig'),w=$('#origWrap');if($('#eShowOrig').checked&&l){w.style.display='flex';o.textContent=l.orig!=null&&l.orig!==''?l.orig.replace(/\\N/g,'\n'):''}else w.style.display='none'}
-$('#eShowOrig').addEventListener('change',showOrig);
+function showOrig(){const l=doc.lines[act],o=$('#orig'),w=$('#origWrap');if($('#eShowOrig').checked&&l){w.style.display='flex';const src=l.orig!=null&&l.orig!==''?l.orig:l.text;o.textContent=plain(src).replace(/\\N/g,'\n')||'—';
+ const cx=k=>{const m=doc.lines[k];return m?(k<act?'▲ ':'▼ ')+(m.actor?m.actor+': ':'')+plain(m.orig||m.text).replace(/\\N/g,' '):''};const sc=SET.ctx!=='off';$('#oPrev').textContent=sc?cx(act-1):'';$('#oNext').textContent=sc?cx(act+1):'';
+ $('#oInfo').textContent=(l.actor?l.actor+' · ':'')+plain(src).replace(/\\N/g,'').length+' תווים'}else w.style.display='none'}
+$('#eShowOrig').checked=SET.showOrig!=='off';
+$('#eShowOrig').addEventListener('change',e=>{SET.showOrig=e.target.checked?'on':'off';try{localStorage.setItem('heb-sub-set',JSON.stringify(SET))}catch(x){}showOrig()});
 const setSel=(k,v)=>{const ids=selSet.size>1&&['style','actor','effect','comment','layer'].includes(k)?sorted():[act];if(ids.every(i=>doc.lines[i][k]===v))return;change(()=>ids.forEach(i=>doc.lines[i][k]=v))};
 txt.addEventListener('input',()=>{const l=doc.lines[act];if(!l)return;const v=txt.value.replace(/\n/g,'\\N');if(l.text===v)return;
  if(!txt._typing){undo.push(snap());redo=[];txt._typing=true}l.text=v;dirty=true;
@@ -697,15 +730,32 @@ async function projectsDlg(){
 (async()=>{try{const d=await claude.use('desktop');if(d?.install){const s=await d.install.state();const b=$('#install');if(s==='available'){b.style.display='block';b.onclick=()=>d.install.request().catch(()=>{})}else if(s==='installed'&&d.install.open){b.textContent='פתח באפליקציה';b.style.display='block';b.onclick=()=>d.install.open()}}}catch(e){}})();
 
 /* ---------- settings ---------- */
-const SET={theme:'aegisub',mode:'light',ai:'google',gkey:''};try{Object.assign(SET,JSON.parse(localStorage.getItem('heb-sub-set')||'{}'))}catch(e){}
-function applySet(){document.body.classList.remove('t-modern','t-studio');if(SET.theme!=='aegisub')document.body.classList.add('t-'+SET.theme);const cs=SET.mode==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):SET.mode;document.documentElement.dataset.mode=cs;for(const el of [document.documentElement,document.body])el.style.setProperty('color-scheme',cs,'important');try{localStorage.setItem('heb-sub-set',JSON.stringify(SET))}catch(e){}requestAnimationFrame(()=>{try{sizeWave()}catch(e){}})}
+function applySet(){document.body.classList.remove('t-modern','t-studio','t-neon','t-ocean');if(SET.theme!=='aegisub')document.body.classList.add('t-'+SET.theme);const R=document.documentElement.style;R.setProperty('--edfs',{s:'14px',l:'21px',xl:'26px'}[SET.fs]||'16px');document.body.classList.toggle('fsx',SET.fs!=='m');document.body.classList.toggle('dens-c',SET.dens==='c');document.body.classList.toggle('dens-r',SET.dens==='r');const cs=SET.mode==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):SET.mode;document.documentElement.dataset.mode=cs;for(const el of [document.documentElement,document.body])el.style.setProperty('color-scheme',cs,'important');try{localStorage.setItem('heb-sub-set',JSON.stringify(SET))}catch(e){}requestAnimationFrame(()=>{try{sizeWave()}catch(e){}})}
 function setDlg(){const opt=(k,v,t,s)=>`<button data-k="${k}" data-v="${v}" class="${SET[k]===v?'on':''}"><b>${t}</b><small>${s}</small></button>`;
- dialog('הגדרות',`<div class="setg"><div><h4>עיצוב</h4><div class="opts">${opt('theme','aegisub','כמו Aegisub','בדיוק כמו התוכנה המקורית')}${opt('theme','modern','מודרני','נקי, מרווח ועגול')}${opt('theme','studio','סטודיו','טקסט גדול ונוח לעיניים, בגווני חום-כתום')}</div></div><div><h4>מצב תצוגה</h4><div class="opts">${opt('mode','light','☀ בהיר','תמיד לבן')}${opt('mode','dark','🌙 כהה','תמיד חשוך')}${opt('mode','system','🖥 לפי המחשב','משתנה לפי הגדרות Windows')}${opt('mode','system','🖥 לפי המחשב','משתנה לפי הגדרות Windows')}</div></div><div><h4>תרגום אוטומטי</h4><div class="opts">${opt('ai','google','Google Translate','חינם, בלי מפתח. תרגום פשוט')}${opt('ai','gemini','Gemini','חינם עם מפתח. תרגום חכם, איות והצעות')}${opt('ai','claude','Claude','דרך חשבון Claude')}</div><p style="margin:8px 0 4px">מפתח Gemini (מקבלים בחינם ב-aistudio.google.com):</p><input id="gk" type="password" style="width:100%" placeholder="הדבק כאן את המפתח" value="${esc(SET.gkey||'')}"></div></div>`,[['סגור',()=>{}]]);
- $('#dB').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{SET[b.dataset.k]=b.dataset.v;applySet();$('#dB').querySelectorAll(`[data-k="${b.dataset.k}"]`).forEach(x=>x.classList.toggle('on',x===b))});$('#gk').oninput=e=>{SET.gkey=e.target.value.trim();applySet()}}
-applySet();try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(SET.mode==='system')applySet()})}catch(e){}/* ---------- translation tools ---------- */
+ dialog('הגדרות',`<div class="setg"><div><h4>עיצוב</h4><div class="opts">${opt('theme','aegisub','כמו Aegisub','בדיוק כמו התוכנה המקורית')}${opt('theme','modern','מודרני','נקי, מרווח ועגול')}${opt('theme','studio','סטודיו','חום-כתום, נוח לעיניים')}${opt('theme','neon','ניאון','סגול-ורוד זוהר')}${opt('theme','ocean','אוקיינוס','טורקיז רגוע')}</div></div><div><h4>מצב תצוגה</h4><div class="opts">${opt('mode','light','☀ בהיר','תמיד לבן')}${opt('mode','dark','🌙 כהה','תמיד חשוך')}${opt('mode','system','🖥 לפי המחשב','משתנה לפי הגדרות Windows')}</div></div><div><h4>גודל טקסט בעריכה</h4><div class="opts">${opt('fs','s','קטן','')}${opt('fs','m','רגיל','')}${opt('fs','l','גדול','')}${opt('fs','xl','ענק','')}</div></div><div><h4>גובה שורות בטבלה</h4><div class="opts">${opt('dens','c','צפוף','יותר שורות במסך')}${opt('dens','n','רגיל','')}${opt('dens','r','מרווח','קל לקרוא')}</div></div><div><h4>חלון המקור (אנגלית)</h4><div class="opts">${opt('showOrig','on','מוצג','מתחת לתיבת העריכה')}${opt('showOrig','off','מוסתר','')}${opt('ctx','on','עם שורה לפני ואחרי','עוזר להבין הקשר')}${opt('ctx','off','רק השורה','')}</div></div><div><h4>אזהרה ביציאה</h4><div class="opts">${opt('warn','on','כן','מזהיר אם סוגרים בלי לשמור')}${opt('warn','off','לא','')}</div></div><div><h4>תרגום אוטומטי</h4><div class="opts">${opt('ai','google','Google Translate','חינם, בלי מפתח. תרגום פשוט')}${opt('ai','gemini','Gemini','חינם עם מפתח. תרגום חכם, איות והצעות')}${opt('ai','claude','Claude','דרך חשבון Claude')}</div><p style="margin:8px 0 4px">מפתח Gemini (מקבלים בחינם ב-aistudio.google.com):</p><input id="gk" type="password" style="width:100%" placeholder="הדבק כאן את המפתח" value="${esc(SET.gkey||'')}"></div></div>`,[['סגור',()=>{}]]);
+ $('#dB').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{SET[b.dataset.k]=b.dataset.v;applySet();$('#dB').querySelectorAll(`[data-k="${b.dataset.k}"]`).forEach(x=>x.classList.toggle('on',x===b));$('#eShowOrig').checked=SET.showOrig!=='off';showOrig();renderGrid()});$('#gk').oninput=e=>{SET.gkey=e.target.value.trim();applySet()}}
+applySet();addEventListener('beforeunload',e=>{if(SET.warn!=='off'&&dirty&&doc.lines.some(l=>l.text)){e.preventDefault();e.returnValue=''}});try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(SET.mode==='system')applySet()})}catch(e){}/* ---------- translation tools ---------- */
 let aiS=null;async function getAI(){if(aiS)return aiS;for(let k=0;k<20&&!window.claude;k++)await new Promise(r=>setTimeout(r,250));try{aiS=window.claude?await claude.use('sample'):null}catch(e){aiS=null}return aiS}getAI();
 const AIP={get p(){return SET.ai||'claude'}};
-async function gtx(t,signal){const parts=t.split(/(\{[^}]*\}|\\N)/);let o='';for(const s of parts){if(!s||/^\{|^\\N$/.test(s)){o+=s;continue}const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=iw&dt=t&q='+encodeURIComponent(s),{signal});const j=await r.json();o+=j[0].map(x=>x[0]).join('')}return o}
+const slp=ms=>new Promise(r=>setTimeout(r,ms));let trNote=null;
+async function gRaw(q,signal){const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=iw&dt=t&q='+encodeURIComponent(q),{signal});if(!r.ok)throw{code:'rate_limited',status:r.status};const j=await r.json();return j[0].map(x=>x[0]).join('')}
+async function gRaw2(q,signal){const r=await fetch('https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=auto&tl=iw&q='+encodeURIComponent(q),{signal});if(!r.ok)throw{code:'rate_limited'};const j=await r.json();const a=Array.isArray(j)?j:j.sentences||[];return a.map(x=>Array.isArray(x)?x[0]:(x.trans||x)).join('')}
+async function mmRaw(q,signal){const r=await fetch('https://api.mymemory.translated.net/get?langpair=en|he&q='+encodeURIComponent(q),{signal});const j=await r.json();if(!r.ok||j.responseStatus==429||j.responseStatus==403)throw{code:'rate_limited'};return j.responseData.translatedText}
+/* tries Google, waits and retries, then backup services */
+async function trRaw(q,signal){const eng=[gRaw,gRaw2,mmRaw];let last;
+ for(let round=0;round<3;round++){for(const f of eng){try{const t=await f(q,signal);if(t!=null&&t!=='')return t}catch(e){if(e&&e.name==='AbortError')throw e;last=e}}
+  const w=[3,8,20][round];if(trNote)trNote('השירות עמוס, מנסה שוב בעוד '+w+' שניות…');await slp(w*1000);if(signal&&signal.aborted)throw{name:'AbortError'}}
+ throw last||{code:'rate_limited'}}
+const segOf=t=>t.split(/(\{[^}]*\}|\\N)/);const isTagSeg=s=>!s||/^\{|^\\N$/.test(s)||!/[A-Za-z0-9]/.test(s);
+async function gtx(t,signal){return (await gtxMany([t],signal))[0]}
+/* many lines in one request: far fewer calls, so no blocking */
+async function gtxMany(list,signal){const segs=list.map(segOf),todo=[];segs.forEach((p,i)=>p.forEach((s,k)=>{if(!isTagSeg(s))todo.push([i,k,s.replace(/\n/g,' ')])}));
+ for(let a=0;a<todo.length;){let b=a,len=0;while(b<todo.length&&b-a<25&&len+todo[b][2].length<1800){len+=todo[b][2].length+1;b++}if(b===a)b=a+1;
+  const part=todo.slice(a,b),out=(await trRaw(part.map(x=>x[2]).join('\n'),signal)).split('\n');
+  if(out.length===part.length)part.forEach((x,n)=>segs[x[0]][x[1]]=out[n].trim());
+  else for(const x of part){segs[x[0]][x[1]]=(await trRaw(x[2],signal)).trim();await slp(150)}
+  a=b;if(a<todo.length)await slp(350)}
+ return segs.map(p=>p.join(''))}
 async function aiCall(prompt,signal){
  if(AIP.p==='gemini'){if(!SET.gkey)throw{code:'nokey'};const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+encodeURIComponent(SET.gkey),{method:'POST',signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});const j=await r.json();if(!r.ok)throw{code:r.status===429?'rate_limited':'api',message:j.error&&j.error.message};return{text:(j.candidates?.[0]?.content?.parts||[]).map(x=>x.text||'').join('')}}
  await getAI();if(!aiS)throw{code:'noclaude'};return aiS(prompt,{modelTier:'default',signal})}
@@ -748,7 +798,9 @@ async function aiBatch(){
   const r=document.createElement('div');r.textContent='✔ '+(i+1)+': '+plain(l.text);q('trL').prepend(r);
   act=i;selSet=new Set([i]);renderGrid();const tr=rows.children[i];if(tr)tr.scrollIntoView({block:'center'})};
  try{
-  if(AIP.p==='google'){for(const i of ids){if(stop)break;show(i,await gtx(srcOf(doc.lines[i]),ac.signal))}}
+  if(AIP.p==='google'){trNote=m=>{const h=document.getElementById('trH');if(h)h.textContent=m};
+   for(let k=0;k<N&&!stop;k+=20){const ch=ids.slice(k,k+20);const out=await gtxMany(ch.map(i=>srcOf(doc.lines[i])),ac.signal);
+    for(let n=0;n<ch.length&&!stop;n++){show(ch[n],out[n]);await slp(60)}}trNote=null}
   else for(let k=0;k<N&&!stop;k+=20){const ch=ids.slice(k,k+20);
    const list=ch.map(i=>({id:i,speaker:doc.lines[i].actor||undefined,text:srcOf(doc.lines[i])}));
    const prevI=ch[0]-1,prev=prevI>=0?srcOf(doc.lines[prevI])+(isUT(doc.lines[prevI])?'':' => '+doc.lines[prevI].text):'';
@@ -846,6 +898,7 @@ const A={
  leadIn:()=>{const l=cur();if(l)setTimes(l.start-200,l.end)},leadOut:()=>{const l=cur();if(l)setTimes(l.start,l.end+300)},
  commit:()=>{commitPending();txt._typing=false;if(opt.nextOnCommit){if(act>=doc.lines.length-1){const l=L();change(()=>{doc.lines.push(line(l.end,l.end+5000,'',l.style));act=doc.lines.length-1;selSet=new Set([act])});centerWave();drawWave()}else setActive(act+1)}else{loadEdit();drawWave()}
   if(document.activeElement===txt||opt.nextOnCommit){txt.focus();txt.select()}},
+ copyOrig:()=>{const l=L();if(!l)return;const s=plain(l.orig||l.text).replace(/\\N/g,'\n');(navigator.clipboard?navigator.clipboard.writeText(s):Promise.reject()).then(()=>toast('המקור הועתק'),()=>toast('לא הצלחתי להעתיק'))},
  revert:()=>{const l=L();if(l&&l.orig!=null)setSel('text',l.orig)},clearLine:()=>{if(L())setSel('text','')},clearTextOnly:()=>{const l=L();if(l)setSel('text',(l.text.match(/\{[^}]*\}/g)||[]).join(''))},
  insOrig:()=>{const l=L();if(l&&l.orig)wrapTag(l.orig.replace(/\\N/g,'\n'),'')},
  aiLine,aiBatch,spell:spellDlg,settings:setDlg,glossary:glossDlg,qc:qcDlg,
