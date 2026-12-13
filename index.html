@@ -256,7 +256,7 @@ legend{padding:0 4px}
 </style>
 <style>#dlg::backdrop{background:#000a;backdrop-filter:blur(3px)}</style></head>
 <body>
-<div class="mbar"><nav id="nav" style="display:flex;flex-wrap:wrap"></nav><button id="homeBtn" title="דף הבית: עבודות אחרונות וענן" onclick="try{if(typeof saveRecent==='function')saveRecent()}catch(e){};location.href='./home.html'" style="margin-inline-start:12px;border:1px solid #888;background:transparent;color:inherit;border-radius:4px;padding:2px 10px;font-weight:600">🏠 בית</button><button title="מרכז עובדים: קבוצה וענן משותף" onclick="location.href='./team.html'" style="margin-inline-start:6px;border:1px solid #888;background:transparent;color:inherit;border-radius:4px;padding:2px 10px;font-weight:600">👥 צוות</button><button data-a="aiBatch" id="trAll" style="margin-inline-start:12px;background:#2f6bff;color:#fff;border:0;border-radius:4px;padding:2px 12px;font-weight:700">✨ תרגם את כל הפרק</button><button id="accBtn" style="margin-inline-start:6px;border:1px solid #2f6bff;color:#2f6bff;background:transparent;border-radius:4px;padding:2px 10px;font-weight:600">🔑 כניסה</button><div class="status"><span id="selc" style="color:#a0309a;font-weight:700"></span><span id="prog"></span><span id="cloud">גיבוי בענן: מתחבר…</span><button id="install">התקן כאפליקציה</button></div></div>
+<div class="mbar"><nav id="nav" style="display:flex;flex-wrap:wrap"></nav><button id="homeBtn" title="דף הבית: עבודות אחרונות וענן" onclick="try{if(typeof saveRecent==='function')saveRecent()}catch(e){};location.href='./home.html'" style="margin-inline-start:12px;border:1px solid #888;background:transparent;color:inherit;border-radius:4px;padding:2px 10px;font-weight:600">🏠 בית</button><button data-a="epLink" id="epB" title="קישור לפרק: כל הצוות רואה את הפרק" style="margin-inline-start:6px;border:1px solid #888;background:transparent;color:inherit;border-radius:4px;padding:2px 10px;font-weight:600">🔗 פרק</button><button title="מרכז עובדים: קבוצה וענן משותף" onclick="location.href='./team.html'" style="margin-inline-start:6px;border:1px solid #888;background:transparent;color:inherit;border-radius:4px;padding:2px 10px;font-weight:600">👥 צוות</button><button data-a="aiBatch" id="trAll" style="margin-inline-start:12px;background:#2f6bff;color:#fff;border:0;border-radius:4px;padding:2px 12px;font-weight:700">✨ תרגם את כל הפרק</button><button id="accBtn" style="margin-inline-start:6px;border:1px solid #2f6bff;color:#2f6bff;background:transparent;border-radius:4px;padding:2px 10px;font-weight:600">🔑 כניסה</button><div class="status"><span id="selc" style="color:#a0309a;font-weight:700"></span><span id="prog"></span><span id="cloud">גיבוי בענן: מתחבר…</span><button id="install">התקן כאפליקציה</button></div></div>
 <div class="tbar" id="tbar"></div>
 <main>
  <div class="top">
@@ -383,7 +383,7 @@ const COLS=[['n','#',(l,i)=>i+1],['L','L',l=>esc(l.layer),l=>+l.layer],['st','ה
 let vis=COLS;
 function rowHTML(l,i,ov){const c=cps(l);const bg=c>25?'#f08080':c>17?`hsl(0,80%,${92-(c-17)*3}%)`:'';
  return`<tr data-i="${i}" class="${i===act?'ac':selSet.has(i)?'sl':''} ${l.comment?'cm':''} ${ov.has(i)?'ov':''} ${isUT(l)?'ut':''}">${vis.map(([k,,f])=>`<td class="${k}"${k==='cps'&&bg&&i!==act?` style="background:${bg};color:#000"`:''}>${f(l,i)}</td>`).join('')}</tr>`}
-function renderGrid(){vis=COLS.filter(c=>!c[3]||doc.lines.some(c[3]));$('#ghead').innerHTML=vis.map(([k,n])=>`<th class="${k}">${n}</th>`).join('');const ov=overlaps();rows.innerHTML=doc.lines.map((l,i)=>rowHTML(l,i,ov)).join('');updProg();document.title=(dirty?'* ':'')+projName+' - עורך כתוביות עברית'}
+function renderGrid(){vis=COLS.filter(c=>!c[3]||doc.lines.some(c[3]));$('#ghead').innerHTML=vis.map(([k,n])=>`<th class="${k}">${n}</th>`).join('');const ov=overlaps();rows.innerHTML=doc.lines.map((l,i)=>rowHTML(l,i,ov)).join('');updProg();document.title=(dirty?'* ':'')+projName+' - עורך כתוביות עברית';try{epMark()}catch(e){}}
 function refreshRows(){rows.querySelectorAll('tr').forEach(tr=>{const i=+tr.dataset.i;tr.classList.toggle('ac',i===act);tr.classList.toggle('sl',i!==act&&selSet.has(i))})}
 function setActive(i,keepSel,focusText){
  if(!doc.lines.length)return;commitPendingAsk();
@@ -628,7 +628,15 @@ async function openMkvSubs(f){
  $('#dB').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>go(tr[+b.dataset.t]));
 }
 async function openSub(f){if(/\.(mkv|mks|webm)$/i.test(f.name))return openMkvSubs(f);const t=await f.text();undo.push(snap());doc=/\.srt$/i.test(f.name)?parseSRT(t):parseASS(t);doc.lines.forEach(l=>l.orig=l.text);act=0;selSet=new Set([0]);pend=null;projId=null;try{projScope=''}catch(e){};projName=f.name.replace(/\.[^.]+$/,'');touch();toast('נפתח: '+f.name)}
-function showAV(on){document.body.classList.toggle('novid',!on);requestAnimationFrame(()=>{sizeWave();renderSubs()})}
+function epGet(){const r=(doc.info||[]).find(x=>x[0]==='Video Link');return r?r[1]:''}
+function epSet(u){doc.info=(doc.info||[]).filter(x=>x[0]!=='Video Link');if(u)doc.info.push(['Video Link',u]);touch();epMark()}
+function epMark(){const b=$('#epB');if(b){const has=!!epGet();b.style.background=has?'#2f6bff':'transparent';b.style.color=has?'#fff':'inherit';b.style.borderColor=has?'#2f6bff':'#888';b.textContent=has?'▶️ פרק':'🔗 פרק'}}
+const epDirect=u=>/\.(mp4|webm|m4v|mov|ogv)(\?|#|$)/i.test(u);
+function epPlay(u){if(epDirect(u)){vid.crossOrigin='anonymous';vid.src=u;$('#vhint').style.display='none';showAV(true);toast('הפרק נטען בנגן');return}
+ dialog('▶️ הפרק',`<div style="width:min(960px,88vw)"><div style="position:relative;padding-top:56.25%;background:#000;border-radius:10px;overflow:hidden"><iframe src="${esc(u)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-presentation allow-popups" style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe></div><p style="margin:8px 0 0;font-size:13px;color:var(--mut)">רוצה לראות ליד הכתוביות? <a href="${esc(u)}" target="_blank" rel="noopener noreferrer">פתח בחלון נפרד</a></p></div>`,[['סגור',()=>{}]])}
+function epDlg(){const u=epGet();
+ dialog('🔗 קישור לפרק',`<div style="min-width:min(440px,84vw)"><p style="margin:0 0 10px;color:var(--mut);line-height:1.6">מדביקים קישור לפרק (למשל נגן של Nova Studio). הקישור נשמר בפרויקט, וכל מי שפותח אותו בענן המשותף יוכל לצפות בפרק.</p><input id="epU" dir="ltr" placeholder="https://..." value="${esc(u)}" style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:15px"><div id="epE" style="color:#e5534b;min-height:18px;margin-top:6px;font-size:13px"></div></div>`,
+ [...(u?[['🗑️ הסר קישור',()=>{epSet('');toast('הקישור הוסר')}]]:[]),['ביטול',()=>{}],['▶️ שמור וצפה',()=>{const v=$('#epU').value.trim();if(!/^https:\/\/[^\s"'<>]+$/i.test(v)){$('#epE').textContent='צריך קישור שמתחיל ב-https://';return false}epSet(v);setTimeout(()=>epPlay(v),50);return true},1]]);setTimeout(()=>$('#epU').focus(),50)}function showAV(on){document.body.classList.toggle('novid',!on);requestAnimationFrame(()=>{sizeWave();renderSubs()})}
 function openVid(f){vid.src=URL.createObjectURL(f);showAV(true);loadAudio(f);
  if(/\.(mkv|webm)$/i.test(f.name))mkvTracks(f).then(info=>{if(info.tracks.some(t=>/S_TEXT|ASS|SSA/i.test(t.codec||'')))dialog('כתוביות בקובץ הווידאו','<p>בקובץ הזה יש כתוביות. לטעון אותן לעורך?</p><p style="color:var(--mut)">זה יחליף את הכתוביות שפתוחות עכשיו (אפשר לבטל עם Ctrl+Z).</p>',[['טען כתוביות',()=>{setTimeout(()=>openMkvSubs(f),0)},1],['לא עכשיו',()=>{}]])}).catch(()=>{})}
 document.addEventListener('dragover',e=>e.preventDefault());
@@ -911,6 +919,7 @@ const vt=()=>Math.round((vid.currentTime||0)*100)*10;
 const A={
  newFile:()=>{undo.push(snap());doc=newDoc();doc.lines.push(line(0,5000,''));act=0;selSet=new Set([0]);pend=null;projId=null;projName='ללא שם';touch()},
  openSub:()=>pick('#fSub'),openVideo:()=>pick('#fVid'),openAudio:()=>pick('#fAud'),
+ epLink:()=>{const u=epGet();if(u&&!event?.shiftKey){dialog('🔗 הפרק של הפרויקט','<p style="margin:0;min-width:min(380px,80vw)">יש קישור לפרק בפרויקט הזה.</p>',[['✏️ שנה קישור',()=>{setTimeout(epDlg,30)}],['▶️ צפה בפרק',()=>{setTimeout(()=>epPlay(u),30)},1]])}else epDlg()},
  closeVideo:()=>{vid.removeAttribute('src');vid.load();$('#vhint').style.display='flex';subs.innerHTML='';if(!pk)showAV(false)},
  closeAudio:()=>{pk=null;spec=null;dur=0;drawWave();if(!vid.src)showAV(false)},
  openSubMkv:()=>pick('#fSub'),
@@ -964,7 +973,7 @@ const MENUS=[['קובץ',[['כתוביות חדשות','newFile','Ctrl+N'],['פ�
  ['עריכה',[['בטל','undo','Ctrl+Z'],['בצע שוב','redo','Ctrl+Y'],0,['חפש…','find','Ctrl+F'],['חפש הבא','findNextA','F3'],['חפש והחלף…','replace','Ctrl+H'],0,['בחר הכל','selAll','Ctrl+A'],['העתק שורות','copyLines'],['גזור שורות','cutLines'],['מחק שורות','del','Ctrl+Delete']]],
  ['כתוביות',[['מנהל סגנונות…','styles'],['עוזר תרגום…','ta','Ctrl+T'],0,['הצע תרגום לשורה','aiLine','Ctrl+K'],['תרגם שורות לא מתורגמות…','aiBatch'],['מילון מונחים…','glossary','Ctrl+G'],['בודק איות עברית…','spell','F8'],['בדיקת איכות…','qc','F7'],['לשורה הלא מתורגמת הבאה','nextUT','Ctrl+J'],0,['הכנס שורה לפני','insBefore'],['הכנס שורה אחרי','insAfter'],['שכפל שורות','dup','Ctrl+D'],['פצל שורה','split'],['חבר שורות','joinConcat'],0,['מיין לפי זמן התחלה','sortTime'],['הסר תגיות','clearTags']]],
  ['תזמון',[['הזזת זמנים…','shift','Ctrl+I'],0,['הפוך לרציף (שנה התחלה)','contStart'],['הפוך לרציף (שנה סוף)','contEnd'],0,['קבע התחלה לפי הווידאו','setStartV','Ctrl+3'],['קבע סוף לפי הווידאו','setEndV','Ctrl+4']]],
- ['וידאו',[['פתח וידאו…','openVideo'],['סגור וידאו','closeVideo'],0,['קפוץ לתחילת השורה','goStart','Ctrl+1'],['קפוץ לסוף השורה','goEnd','Ctrl+2']]],
+ ['וידאו',[['פתח וידאו…','openVideo'],['🔗 קישור לפרק (לכל הצוות)…','epLink'],['סגור וידאו','closeVideo'],0,['קפוץ לתחילת השורה','goStart','Ctrl+1'],['קפוץ לסוף השורה','goEnd','Ctrl+2']]],
  ['אודיו',[['פתח אודיו…','openAudio'],['פתח אודיו מהווידאו','audioFromVideo'],['סגור אודיו','closeAudio']]],
  ['הגדרות',[['עיצוב ומצב תצוגה…','settings']]],['עזרה',[['קיצורי מקלדת','keys'],['אודות','about']]]];
 A.audioFromVideo=()=>{const f=lastVid;if(f)loadAudio(f);else toast('אין וידאו פתוח')};
@@ -1029,6 +1038,9 @@ if(QS.get('import')){try{const im=JSON.parse(sessionStorage.getItem('heb-sub-imp
 </script>
 </body>
 </html>
+
+
+
 
 
 
