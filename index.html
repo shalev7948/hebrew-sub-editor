@@ -632,7 +632,7 @@ function novaPut(url,blob,onp){return new Promise((ok,no)=>{const x=new XMLHttpR
 async function novaUpload(file){
  if(!ACC){accDlg();return}
  const call=(a,b)=>srv('/api/nova',{token:ACC.token,action:a,...b});let stop=false;
- dialog('⬆️ מעלה פרק ל-Nova',`<div style="min-width:min(420px,84vw)"><p style="margin:0 0 8px"><b>${esc(file.name)}</b> · ${(file.size/1048576).toFixed(0)}MB</p><div style="height:12px;border-radius:6px;background:var(--line);overflow:hidden"><i id="nvB" style="display:block;height:100%;width:0;background:linear-gradient(90deg,#4f7cff,#8a5cff);transition:width .3s"></i></div><p id="nvT" style="margin:8px 0 0;color:var(--mut);font-size:14px">מתכונן…</p><p style="margin:6px 0 0;font-size:12px;color:var(--mut)">אל תסגור את הדף עד הסוף.</p></div>`,[['ביטול',()=>{stop=true}]]);
+ dialog('⬆️ מעלה פרק',`<div style="min-width:min(420px,84vw)"><p style="margin:0 0 8px"><b>${esc(file.name)}</b> · ${(file.size/1048576).toFixed(0)}MB</p><div style="height:12px;border-radius:6px;background:var(--line);overflow:hidden"><i id="nvB" style="display:block;height:100%;width:0;background:linear-gradient(90deg,#4f7cff,#8a5cff);transition:width .3s"></i></div><p id="nvT" style="margin:8px 0 0;color:var(--mut);font-size:14px">מתכונן…</p><p style="margin:6px 0 0;font-size:12px;color:var(--mut)">אל תסגור את הדף עד הסוף.</p></div>`,[['ביטול',()=>{stop=true}]]);
  const bar=p=>{const b=$('#nvB'),t=$('#nvT');if(b)b.style.width=Math.min(100,p*100).toFixed(1)+'%';if(t)t.textContent='מעלה… '+Math.floor(p*100)+'%'};
  try{
   const {rel}=await call('prep',{});
@@ -640,12 +640,9 @@ async function novaUpload(file){
   const P=95e6,dot=file.name.lastIndexOf('.'),base=dot>0?file.name.slice(0,dot):file.name,ext=dot>0?file.name.slice(dot):'.mp4';let url,parts=null;
   if(file.size<=P){url=(await one(file,file.name,e=>bar(e/file.size))).url}
   else{parts=[];const n=Math.ceil(file.size/P);for(let i=0;i<n;i++){const part=file.slice(i*P,Math.min(file.size,(i+1)*P),file.type||'video/mp4');const r=await one(part,base+'.p'+String(i+1).padStart(2,'0')+ext,e=>bar((i*P+e)/file.size));parts.push({source_url:r.url,size:part.size})}url=parts[0].source_url}
-  if(!url)throw new Error('Nova לא החזיר קישור לקובץ');
-  if($('#nvT'))$('#nvT').textContent='מצרף את הכתוביות…';let subs=[];
-  try{const ab=new Blob([String.fromCharCode(0xFEFF)+toASS(doc)],{type:'text/plain'});const sr=await one(ab,base+'.he.ass',()=>{});if(sr&&sr.url)subs=[{source_url:sr.url,format:'ass',lang:'he',label:'עברית'}]}catch(e){}
-  if($('#nvT'))$('#nvT').textContent='יוצר נגן…';
-  const v=await call('video',{title:projName||base,source_url:url,parts,subs});
-  epSet(v.embed);dlg.close();toast('✅ הפרק עלה! הקישור נשמר בפרויקט');try{scheduleSrv()}catch(e){}setTimeout(()=>epPlay(v.embed),300)
+  if(!url)throw new Error('השרת לא החזיר קישור לקובץ');
+  const link=parts?parts.map(p=>p.source_url).join(' '):url;
+  epSet(link);dlg.close();toast('✅ הפרק עלה! הקישור נשמר בפרויקט');try{scheduleSrv()}catch(e){}setTimeout(()=>epPlay(link),300)
  }catch(e){const t=$('#nvT');if(t){t.style.color='#e5534b';t.textContent='❌ '+(e.message||'ההעלאה נכשלה')}else toast(e.message||'ההעלאה נכשלה')}
 }
 function novaPick(){const i=document.createElement('input');i.type='file';i.accept='video/mp4,video/webm,.mp4,.webm,.m4v';i.onchange=()=>{const f=i.files[0];if(f)novaUpload(f)};i.click()}
@@ -653,11 +650,11 @@ function epGet(){const r=(doc.info||[]).find(x=>x[0]==='Video Link');return r?r[
 function epSet(u){doc.info=(doc.info||[]).filter(x=>x[0]!=='Video Link');if(u)doc.info.push(['Video Link',u]);touch();epMark()}
 function epMark(){const b=$('#epB');if(b){const has=!!epGet();b.style.background=has?'#2f6bff':'transparent';b.style.color=has?'#fff':'inherit';b.style.borderColor=has?'#2f6bff':'#888';b.textContent=has?'▶️ פרק':'🔗 פרק'}}
 const epDirect=u=>/\.(mp4|webm|m4v|mov|ogv)(\?|#|$)/i.test(u);
-function epPlay(u){if(epDirect(u)){vid.crossOrigin='anonymous';vid.src=u;$('#vhint').style.display='none';showAV(true);toast('הפרק נטען בנגן');return}
+function epPlay(u){const L=String(u).split(/\s+/).filter(Boolean);if(L.length&&L.every(epDirect)){let k=0;if(/github/i.test(u))vid.removeAttribute('crossorigin');else vid.crossOrigin='anonymous';vid.src=L[0];vid.onended=L.length>1?()=>{if(++k<L.length){vid.src=L[k];vid.play()}}:null;$('#vhint').style.display='none';showAV(true);toast(L.length>1?'הפרק נטען בנגן ('+L.length+' חלקים)':'הפרק נטען בנגן');return}
  dialog('▶️ הפרק',`<div style="width:min(960px,88vw)"><div style="position:relative;padding-top:56.25%;background:#000;border-radius:10px;overflow:hidden"><iframe src="${esc(u)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-presentation allow-popups" style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe></div><p style="margin:8px 0 0;font-size:13px;color:var(--mut)">רוצה לראות ליד הכתוביות? <a href="${esc(u)}" target="_blank" rel="noopener noreferrer">פתח בחלון נפרד</a></p></div>`,[['סגור',()=>{}]])}
 function epDlg(){const u=epGet();
- dialog('🔗 קישור לפרק',`<div style="min-width:min(440px,84vw)"><p style="margin:0 0 10px;color:var(--mut);line-height:1.6">מעלים פרק מהמחשב (הוא עולה ל-Nova יחד עם הכתוביות), או מדביקים קישור. הקישור נשמר בפרויקט, וכל מי שפותח אותו בענן המשותף יוכל לצפות בפרק.</p><input id="epU" dir="ltr" placeholder="https://..." value="${esc(u)}" style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:15px"><div id="epE" style="color:#e5534b;min-height:18px;margin-top:6px;font-size:13px"></div></div>`,
- [['⬆️ העלה פרק מהמחשב',()=>{setTimeout(novaPick,30)}],...(u?[['🗑️ הסר קישור',()=>{epSet('');toast('הקישור הוסר')}]]:[]),['ביטול',()=>{}],['▶️ שמור וצפה',()=>{const v=$('#epU').value.trim();if(!/^https:\/\/[^\s"'<>]+$/i.test(v)){$('#epE').textContent='צריך קישור שמתחיל ב-https://';return false}epSet(v);setTimeout(()=>epPlay(v),50);return true},1]]);setTimeout(()=>$('#epU').focus(),50)}function showAV(on){document.body.classList.toggle('novid',!on);requestAnimationFrame(()=>{sizeWave();renderSubs()})}
+ dialog('🔗 קישור לפרק',`<div style="min-width:min(440px,84vw)"><p style="margin:0 0 10px;color:var(--mut);line-height:1.6">מעלים פרק מהמחשב (הוא נשמר באחסון שלנו), או מדביקים קישור. הקישור נשמר בפרויקט, וכל מי שפותח אותו בענן המשותף יוכל לצפות בפרק.</p><input id="epU" dir="ltr" placeholder="https://..." value="${esc(u)}" style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:15px"><div id="epE" style="color:#e5534b;min-height:18px;margin-top:6px;font-size:13px"></div></div>`,
+ [['⬆️ העלה פרק מהמחשב',()=>{setTimeout(novaPick,30)}],...(u?[['🗑️ הסר קישור',()=>{epSet('');toast('הקישור הוסר')}]]:[]),['ביטול',()=>{}],['▶️ שמור וצפה',()=>{const v=$('#epU').value.trim();if(!/^https:\/\/[^\s"'<>]+( https:\/\/[^\s"'<>]+)*$/i.test(v)){$('#epE').textContent='צריך קישור שמתחיל ב-https://';return false}epSet(v);setTimeout(()=>epPlay(v),50);return true},1]]);setTimeout(()=>$('#epU').focus(),50)}function showAV(on){document.body.classList.toggle('novid',!on);requestAnimationFrame(()=>{sizeWave();renderSubs()})}
 function openVid(f){vid.src=URL.createObjectURL(f);showAV(true);loadAudio(f);
  if(/\.(mkv|webm)$/i.test(f.name))mkvTracks(f).then(info=>{if(info.tracks.some(t=>/S_TEXT|ASS|SSA/i.test(t.codec||'')))dialog('כתוביות בקובץ הווידאו','<p>בקובץ הזה יש כתוביות. לטעון אותן לעורך?</p><p style="color:var(--mut)">זה יחליף את הכתוביות שפתוחות עכשיו (אפשר לבטל עם Ctrl+Z).</p>',[['טען כתוביות',()=>{setTimeout(()=>openMkvSubs(f),0)},1],['לא עכשיו',()=>{}]])}).catch(()=>{})}
 document.addEventListener('dragover',e=>e.preventDefault());
