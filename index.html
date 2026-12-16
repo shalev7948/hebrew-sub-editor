@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -988,13 +988,95 @@ const A={
  clearTags:()=>{const ids=sorted();change(()=>ids.forEach(i=>doc.lines[i].text=doc.lines[i].text.replace(/\{[^}]*\}/g,'')))},
  about:()=>dialog('אודות',`<p><b>עורך כתוביות עברית</b> — עורך לתרגום כתוביות, בנוי לפי המכניקה והמראה של Aegisub (קוד פתוח, רישיון BSD).</p><p>הפיסוק בעברית מסודר אוטומטית בקבצים שנשמרים (ASS ו-SRT), כך שסימן הקריאה והנקודה יופיעו בסוף המשפט גם ב-Aegisub ובנגנים.</p><p>הכתוביות נשמרות אוטומטית בענן בחשבון שלך. הווידאו נשאר רק במחשב שלך.</p>`,[['סגור',()=>{}]])
 };
-const MENUS=[['קובץ',[['כתוביות חדשות','newFile','Ctrl+N'],['פתח כתוביות…','openSub','Ctrl+O'],['פתח כתוביות מקובץ פרק (MKV)…','openSubMkv'],['פרויקטים בענן…','projects'],0,['שמור כתוביות (ASS)','saveAss','Ctrl+S'],['ייצא ל-SRT…','saveSrt','Ctrl+E'],0,['מאפיינים…','props'],['שינוי שם הפרויקט…','rename']]],
+/* ---------- סטודיו: אתר צוות (פרקים, תפקידים, נעילה, דמויות, קובץ שינויים, פונטים) ---------- */
+const ST={api:self.SUBSTUDIO_API||'',me:null,members:[],projects:[],proj:null,ep:null,ro:false,base:[],chars:[],hb:null,saving:false};
+const RHE={editor:'עורך/מתרגם',manager:'מנהל פאנסאב',admin:'אדמין'},RK=r=>['editor','manager','admin'].indexOf(r);
+const isMgr=()=>ST.me&&RK(ST.me.role)>=1,isAdm=()=>ST.me&&RK(ST.me.role)>=2;
+const STATUS={open:'פתוח',in_progress:'בעבודה',review:'בבדיקה',done:'גמור'};
+async function sapi(m,p,b){const r=await fetch(ST.api+p,{method:m,credentials:'same-origin',headers:b?{'Content-Type':'application/json'}:{},body:b?JSON.stringify(b):undefined,keepalive:m!=='GET'&&!!b&&JSON.stringify(b).length<60000});if(r.status===204)return null;const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('שגיאה '+r.status));return j}
+const nameOf=id=>(ST.members.find(m=>m.id===id)||{}).name||id;
+const lockOn=e=>e&&e.lock&&e.lock.userId&&Date.now()-e.lock.at<600000;
+/* מעקב שינויים: כמה שורות השתנו מאז השמירה האחרונה */
+const keyOf=l=>l.text+'\u0001'+l.actor;
+function stChanged(){const c=[];const n=Math.max(doc.lines.length,ST.base.length);for(let i=0;i<n;i++){const l=doc.lines[i],b=ST.base[i];if(!l||b===undefined||keyOf(l)!==b)c.push(i)}return c}
+function stBaseline(){ST.base=doc.lines.map(keyOf)}
+async function stSave(why){if(!ST.ep||ST.ro||ST.saving)return;const ch=stChanged();if(!ch.length&&why!=='force')return;ST.saving=true;
+ const prev=ST.prevText||[];const changes=ch.filter(i=>doc.lines[i]).slice(0,5000).map(i=>({i,before:prev[i]??'',after:doc.lines[i].text}));
+ try{cloud.textContent='שומר לאתר…';const j=await sapi('POST','/episodes/'+ST.ep.id+'/save',{ass:toASS(doc,false),orig:doc.lines.map(l=>l.orig||''),changes});stBaseline();ST.prevText=doc.lines.map(l=>l.text);ST.ep.lineBy=j.lineBy||ST.ep.lineBy;cloud.textContent='נשמר באתר '+new Date(j.savedAt).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});dirty=false}
+ catch(e){cloud.textContent='⚠️ לא נשמר: '+e.message;toast('לא נשמר: '+e.message)}finally{ST.saving=false}}
+{const _ss=scheduleSave;scheduleSave=function(){_ss();if(!ST.ep||ST.ro)return;const n=stChanged().length;cloud.textContent=n?'שינויים שלא נשמרו: '+n+' (נשמר כל 15)':cloud.textContent;if(n>=15)stSave()}}
+{const _ch=change;change=function(fn){if(ST.ro){toast('🔒 '+ST.roMsg);return}return _ch(fn)}}
+/* רמז לשון זכר/נקבה ליד שדה הדמות */
+function charOf(a){a=(a||'').trim().toLowerCase();if(!a)return null;return ST.chars.find(c=>(c.name||'').toLowerCase()===a||(c.nameHe||'').toLowerCase()===a)||null}
+{const _le=loadEdit;loadEdit=function(){_le();let g=$('#eGen');if(!g){g=document.createElement('span');g.id='eGen';g.style.cssText='font-size:12px;font-weight:700;white-space:nowrap;padding:0 4px';eActor.after(g)}const l=doc.lines[act],c=l&&charOf(l.actor);g.textContent=c&&c.gender?(c.gender==='f'?'♀ לשון נקבה':'♂ לשון זכר'):'';g.style.color=c&&c.color||'inherit';g.title=c&&c.notes||''}}
+/* דמויות: באתר – לפי אנימה, בלי אתר – בתוך הקובץ */
+function localChars(){try{return JSON.parse((doc.info.find(x=>x[0]==='Hebsub Characters')||[])[1]||'[]')}catch(e){return[]}}
+function saveLocalChars(a){doc.info=doc.info.filter(x=>x[0]!=='Hebsub Characters');if(a.length)doc.info.push(['Hebsub Characters',JSON.stringify(a)]);touch()}
+async function loadChars(){if(ST.ep&&ST.proj){try{ST.chars=await sapi('GET','/projects/'+ST.proj.id+'/characters')}catch(e){ST.chars=[]}}else ST.chars=localChars();
+ const known=new Set(ST.chars.map(c=>(c.name||'').toLowerCase()));const add=[...new Set(doc.lines.map(l=>l.actor.trim()).filter(Boolean))].filter(a=>!known.has(a.toLowerCase()));
+ for(const a of add){const c={id:'c'+Math.random().toString(36).slice(2,9),name:a,nameHe:'',gender:'',color:'#888888',notes:''};ST.chars.push(c);if(ST.ep&&ST.proj)sapi('PUT','/projects/'+ST.proj.id+'/characters/'+c.id,c).catch(()=>{})}
+ if(add.length&&!ST.ep)saveLocalChars(ST.chars);try{loadEdit()}catch(e){}}
+A.chars=async()=>{await loadChars();const row=c=>`<tr data-c="${esc(c.id)}"><td><input value="${esc(c.name)}" data-k="name" style="width:110px"></td><td><input value="${esc(c.nameHe||'')}" data-k="nameHe" style="width:110px" placeholder="שם בעברית"></td><td><select data-k="gender"><option value="">—</option><option value="m"${c.gender==='m'?' selected':''}>זכר</option><option value="f"${c.gender==='f'?' selected':''}>נקבה</option></select></td><td><input type="color" value="${esc(c.color||'#888888')}" data-k="color"></td><td><input value="${esc(c.notes||'')}" data-k="notes" style="width:150px" placeholder="הערות"></td></tr>`;
+ dialog('🎭 דמויות'+(ST.proj?' – '+ST.proj.title:''),`<p style="margin:0 0 8px;color:var(--mut)">דמויות מהקובץ נוספות לבד. סמן זכר/נקבה, וליד כל שורה תראה באיזו לשון לתרגם.</p><div style="max-height:55vh;overflow:auto"><table class="chT"><thead><tr><th>שם במקור</th><th>שם בעברית</th><th>מין</th><th>צבע</th><th>הערות</th></tr></thead><tbody>${ST.chars.map(row).join('')}</tbody></table></div>`,
+ [['שמור',()=>{const out=[];document.querySelectorAll('.chT tbody tr').forEach(tr=>{const c={id:tr.dataset.c};tr.querySelectorAll('[data-k]').forEach(x=>c[x.dataset.k]=x.value);out.push(c)});ST.chars=out;
+  if(ST.ep&&ST.proj){Promise.all(out.map(c=>sapi('PUT','/projects/'+ST.proj.id+'/characters/'+c.id,c))).then(()=>toast('✅ הדמויות נשמרו לכל הפרקים של האנימה')).catch(e=>toast(e.message))}else{saveLocalChars(out);toast('✅ הדמויות נשמרו בקובץ')}loadEdit()},1],['ביטול',()=>{}]])};
+/* קובץ שינויים: מקור ← תרגום, מי ומתי */
+A.changes=async()=>{const pl=t=>(t||'').replace(/\{[^}]*\}/g,'').replace(/\\N|\\n/g,' / ');let hist=[];if(ST.ep){try{hist=await sapi('GET','/episodes/'+ST.ep.id+'/history')}catch(e){}}
+ const by=(ST.ep&&ST.ep.lineBy)||{};const L=[];const done=doc.lines.filter(l=>l.text&&l.text!==(l.orig||'')).length;
+ L.push(('קובץ שינויים – '+(ST.ep?(ST.proj?ST.proj.title+' ':'')+'פרק '+ST.ep.number+' '+(ST.ep.title||''):projName)).trim(),'נוצר: '+new Date().toLocaleString('he-IL'),'שורות: '+doc.lines.length+' | תורגמו/שונו: '+done+' | ללא שינוי: '+(doc.lines.length-done),'='.repeat(60));
+ doc.lines.forEach((l,i)=>{if(!l.text||l.text===(l.orig||''))return;L.push('#'+(i+1)+'  '+fmt(l.start)+' → '+fmt(l.end)+'  ['+l.style+']'+(l.actor?'  דמות: '+l.actor:''),'  מקור:  '+pl(l.orig),'  תרגום: '+pl(l.text));const b=by[i];if(b)L.push('  עודכן ע"י '+nameOf(b[0])+' ב-'+new Date(b[1]).toLocaleString('he-IL'));L.push('')});
+ if(hist.length){L.push('='.repeat(60),'היסטוריית שמירות (מהישנה לחדשה):');for(const h of hist){L.push('-- '+new Date(h.at).toLocaleString('he-IL')+' | '+nameOf(h.by)+' | '+h.changes.length+' שורות');for(const c of h.changes)L.push('   #'+(c.i+1)+': "'+pl(c.before)+'" → "'+pl(c.after)+'"')}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+L.join('\r\n')],{type:'text/plain;charset=utf-8'}));a.download=(ST.ep?'פרק-'+ST.ep.number:projName)+' - קובץ שינויים.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('📄 קובץ השינויים ירד')};
+/* בדיקת פונטים חסרים */
+const FSUB={'arial':'Arimo','helvetica':'Arimo','times new roman':'Tinos','courier new':'Cousine','trebuchet ms':'Fira Sans','verdana':'PT Sans','tahoma':'PT Sans','georgia':'Gelasio','segoe ui':'Open Sans','calibri':'Carlito','cambria':'Caladea','comic sans ms':'Comic Neue','impact':'Anton','gandhi sans':'Assistant','open sans':'Open Sans','roboto':'Roboto','david':'David Libre','frank ruehl':'Frank Ruhl Libre','frankruehl':'Frank Ruhl Libre','narkisim':'Noto Serif Hebrew','miriam':'Rubik','guttman yad':'Secular One','aharoni':'Heebo','gisha':'Assistant','levenim mt':'Varela Round','arial hebrew':'Arimo'};
+function hasFont(n){const c=document.createElement('canvas').getContext('2d'),s='abcdefghijklmnopqrstuvwxyzשלוםאבגד0123456789';return['monospace','serif','sans-serif'].some(b=>{c.font='40px '+b;const w=c.measureText(s).width;c.font='40px "'+n.replace(/"/g,'')+'",'+b;return c.measureText(s).width!==w})}
+A.fonts=()=>{const m=new Map();const add=(n,w)=>{n=(n||'').replace(/^@/,'').trim();if(!n)return;const k=n.toLowerCase();if(!m.has(k))m.set(k,{name:n,w:new Set()});m.get(k).w.add(w)};
+ doc.styles.forEach(s=>add(s.Fontname,'סגנון '+s.Name));doc.lines.forEach((l,i)=>{const re=/\\fn([^\\}]+)/g;let x;while((x=re.exec(l.text+' '+(l.orig||''))))add(x[1],'שורה '+(i+1))});
+ const L=[...m.values()].map(f=>({...f,ok:hasFont(f.name)||[...document.fonts].some(ff=>ff.family.replace(/"/g,'').toLowerCase()===f.name.toLowerCase()),sub:FSUB[f.name.toLowerCase()]||'Heebo'}));const miss=L.filter(f=>!f.ok);
+ dialog('🔤 בדיקת פונטים',`<p style="margin:0 0 8px">${miss.length?'❌ חסרים '+miss.length+' פונטים במחשב הזה. בלעדיהם הכתוביות ייראו אחרת.':'✅ כל הפונטים של הקובץ מותקנים.'}</p><div style="max-height:50vh;overflow:auto;min-width:min(520px,84vw)">${L.map(f=>`<div style="padding:6px 0;border-bottom:1px solid var(--line)"><b style="font-family:'${esc(f.name)}'">${esc(f.name)}</b> ${f.ok?'✅ מותקן':'❌ חסר'} <span style="color:var(--mut);font-size:12px">(${esc([...f.w].slice(0,4).join(', '))})</span>${f.ok?'':`<div style="font-size:13px;margin-top:4px">חלופה חינמית: <a href="https://fonts.google.com/specimen/${encodeURIComponent(f.sub)}" target="_blank" rel="noopener">${esc(f.sub)}</a> · <button data-fsub="${esc(f.name)}" data-to="${esc(f.sub)}">השתמש בחלופה בתצוגה</button> · <button data-fload="${esc(f.name)}">טען קובץ פונט…</button></div>`}</div>`).join('')}</div><p style="font-size:12px;color:var(--mut);margin:8px 0 0">להתקין פונט במחשב הדפדפן לא מאפשר. אפשר להוריד מהקישור ולהתקין, או לטעון קובץ פונט לתצוגה כאן.</p>`,[['סגור',()=>{}]]);
+ $('#dB').onclick=e=>{const s=e.target.closest('[data-fsub]'),ld=e.target.closest('[data-fload]');
+  if(s){const to=s.dataset.to;const lk=document.createElement('link');lk.rel='stylesheet';lk.href='https://fonts.googleapis.com/css2?family='+encodeURIComponent(to)+':wght@400;700&display=swap';document.head.append(lk);lk.onload=async()=>{try{await document.fonts.load('40px "'+to+'"');const ff=[...document.fonts].filter(f=>f.family.replace(/"/g,'')===to);for(const f of ff){const n=new FontFace(s.dataset.fsub,`local("${to}")`);try{await n.load()}catch(e){}}}catch(e){}const st=document.createElement('style');st.textContent='@font-face{font-family:"'+s.dataset.fsub.replace(/"/g,'')+'";src:local("'+to+'")}';document.head.append(st);toast('התצוגה משתמשת עכשיו ב-'+to);try{renderSubs()}catch(e){}}}
+  if(ld){const i=document.createElement('input');i.type='file';i.accept='.ttf,.otf,.woff,.woff2';i.onchange=async()=>{const f=i.files[0];if(!f)return;try{const ff=new FontFace(ld.dataset.fload,await f.arrayBuffer());await ff.load();document.fonts.add(ff);toast('✅ הפונט נטען לתצוגה');try{renderSubs()}catch(e){}}catch(e){toast('הקובץ הזה לא פונט תקין')}};i.click()}}};
+/* ---------- פרקים באתר ---------- */
+function stBar(){let b=$('#stBar');if(!b){b=document.createElement('div');b.id='stBar';b.style.cssText='display:flex;gap:10px;align-items:center;padding:3px 10px;font-size:13px;font-weight:600;background:#2f6bff14;border-bottom:1px solid #2f6bff44';document.querySelector('.tbar').after(b)}
+ if(!ST.ep){b.innerHTML=`<span>📚 ${esc(ST.me?ST.me.name+' · '+RHE[ST.me.role]:'')}</span><button data-a="stEps">פתח פרק מהאתר</button>`;return}
+ const e=ST.ep;b.innerHTML=`<span>📚 ${esc(ST.proj?ST.proj.title:'')} · פרק ${esc(e.number)} ${esc(e.title||'')}</span><span>${ST.ro?'🔒 '+esc(ST.roMsg):'✏️ אתה עובד על הפרק'}</span><select id="stStat" ${ST.ro?'disabled':''}>${Object.entries(STATUS).map(([k,v])=>`<option value="${k}"${e.status===k?' selected':''}>${v}</option>`).join('')}</select><span style="color:var(--mut)">משויך: ${esc((e.assignees||[]).map(nameOf).join(', ')||'—')}</span><button data-a="stSaveNow">💾 שמור עכשיו</button><button data-a="stEps">כל הפרקים</button>`;
+ $('#stStat').onchange=async ev=>{try{await sapi('PATCH','/episodes/'+e.id,{status:ev.target.value});e.status=ev.target.value;toast('הסטטוס עודכן')}catch(x){toast(x.message)}}}
+A.stSaveNow=()=>stSave('force').then(()=>toast('💾 נשמר באתר'));
+async function stOpen(id){if(ST.ep&&!ST.ro){await stSave();await stRelease()}
+ try{const j=await sapi('GET','/episodes/'+id);const e=j.ep;ST.proj=ST.projects.find(p=>p.id===e.projectId)||{id:e.projectId,title:e.projectTitle||''};
+  const lk=await sapi('POST','/episodes/'+id+'/lock');ST.ep=e;ST.ro=!lk.ok;ST.roMsg=lk.ok?'':(nameOf(lk.lock.userId)+' עובד על הפרק עכשיו. אפשר רק לקרוא');
+  undo.push(snap());doc=j.ass?parseASS(j.ass):newDoc();const o=j.orig||[];doc.lines.forEach((l,i)=>l.orig=o[i]||'');if(!doc.lines.length)doc.lines=[line(0,5000,'')];projId=null;projName=(ST.proj.title?ST.proj.title+' – ':'')+'פרק '+e.number;act=0;selSet=new Set([0]);pend=null;
+  stBaseline();ST.prevText=doc.lines.map(l=>l.text);touch();dirty=false;stBar();await loadChars();clearInterval(ST.hb);if(!ST.ro)ST.hb=setInterval(()=>sapi('POST','/episodes/'+id+'/lock').catch(()=>{}),120000);
+  toast(ST.ro?'🔒 '+ST.roMsg:'✏️ הפרק נפתח, ואתה מסומן כמי שעובד עליו')}catch(x){toast(x.message)}}
+async function stRelease(){clearInterval(ST.hb);if(ST.ep&&!ST.ro)try{await sapi('DELETE','/episodes/'+ST.ep.id+'/lock')}catch(e){}}
+A.stEps=async()=>{try{[ST.projects,ST.members]=await Promise.all([sapi('GET','/projects'),sapi('GET','/members')])}catch(e){return toast(e.message)}
+ const eps={};await Promise.all(ST.projects.map(async p=>{try{eps[p.id]=await sapi('GET','/projects/'+p.id+'/episodes')}catch(e){eps[p.id]=[]}}));
+ const mine=e=>isMgr()||(e.assignees||[]).includes(ST.me.id);
+ const epRow=e=>`<div style="display:flex;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)"><b style="min-width:70px">פרק ${esc(e.number)}</b><span style="flex:1">${esc(e.title||'')} <span style="color:var(--mut);font-size:12px">· ${STATUS[e.status]||''} · ${esc((e.assignees||[]).map(nameOf).join(', ')||'לא משויך')}</span>${lockOn(e)&&e.lock.userId!==ST.me.id?` <span style="color:#d0802a">🔒 ${esc(nameOf(e.lock.userId))} עובד עליו</span>`:''}</span>${mine(e)?`<button data-op="${esc(e.id)}">פתח</button>`:''}${isMgr()?`<button data-as="${esc(e.id)}">שיוך</button>${lockOn(e)?`<button data-ul="${esc(e.id)}">שחרר נעילה</button>`:''}<button data-de="${esc(e.id)}">🗑️</button>`:''}</div>`;
+ dialog('📚 הפרקים באתר',`<div style="min-width:min(640px,88vw);max-height:62vh;overflow:auto">${ST.projects.length?ST.projects.map(p=>`<h3 style="margin:12px 0 4px">${esc(p.title)} ${isMgr()?`<button data-np="${esc(p.id)}" style="font-size:12px">➕ הקובץ הפתוח כפרק חדש</button> <button data-dp="${esc(p.id)}" style="font-size:12px">🗑️ אנימה</button>`:''}</h3>${(eps[p.id]||[]).filter(e=>isMgr()||mine(e)).map(epRow).join('')||'<p style="color:var(--mut);margin:4px 0">אין פרקים</p>'}`).join(''):'<p>עדיין אין אנימות.</p>'}</div>`,
+ [...(isMgr()?[['➕ אנימה חדשה',()=>{const t=prompt('שם האנימה:');if(t)sapi('POST','/projects',{title:t}).then(()=>setTimeout(A.stEps,50)).catch(e=>toast(e.message))}]]:[]),...(isAdm()?[['👤 צוות והרשאות',()=>{setTimeout(A.stTeam,30)}]]:[]),['סגור',()=>{}]]);
+ const all=Object.values(eps).flat();
+ $('#dB').onclick=async ev=>{const t=ev.target,d=t.dataset;
+  if(d.op){dlg.close();stOpen(d.op)}
+  else if(d.np){const n=prompt('מספר הפרק:');if(!n)return;const ti=prompt('שם הפרק (לא חובה):')||'';try{const p=ST.projects.find(x=>x.id===d.np);const r=await sapi('POST','/projects/'+d.np+'/episodes',{number:+n||0,title:ti,projectTitle:p.title,ass:toASS(doc,false),orig:doc.lines.map(l=>l.orig||'')});toast('✅ הפרק נוסף');dlg.close();stOpen(r.id)}catch(x){toast(x.message)}}
+  else if(d.dp){if(confirm('למחוק את האנימה מהרשימה?'))try{await sapi('DELETE','/projects/'+d.dp);dlg.close();A.stEps()}catch(x){toast(x.message)}}
+  else if(d.de){if(confirm('למחוק את הפרק? אי אפשר לבטל.'))try{await sapi('DELETE','/episodes/'+d.de);dlg.close();A.stEps()}catch(x){toast(x.message)}}
+  else if(d.ul){try{await sapi('DELETE','/episodes/'+d.ul+'/lock?force=1');toast('הנעילה שוחררה');dlg.close();A.stEps()}catch(x){toast(x.message)}}
+  else if(d.as){const e=all.find(x=>x.id===d.as);dlg.close();setTimeout(()=>dialog('שיוך פרק '+e.number,`<p style="margin:0 0 8px">מי עובד על הפרק? אפשר לבחור כמה.</p>${ST.members.map(m=>`<label style="display:block;padding:3px 0"><input type="checkbox" value="${esc(m.id)}"${(e.assignees||[]).includes(m.id)?' checked':''}> ${esc(m.name)} <span style="color:var(--mut);font-size:12px">${RHE[m.role]||''}</span></label>`).join('')}`,[['שמור',()=>{const ids=[...document.querySelectorAll('#dB input:checked')].map(x=>x.value);sapi('PATCH','/episodes/'+e.id,{assignees:ids}).then(()=>{toast('✅ השיוך נשמר');if(ST.ep&&ST.ep.id===e.id){ST.ep.assignees=ids;stBar()}}).catch(x=>toast(x.message))},1],['ביטול',()=>{}]]),30)}}};
+A.stTeam=async()=>{let ms;try{ms=await sapi('GET','/members')}catch(e){return toast(e.message)}
+ dialog('👤 צוות והרשאות',`<div style="min-width:min(420px,84vw)">${ms.map(m=>`<div style="display:flex;gap:8px;align-items:center;padding:4px 0"><span style="flex:1">${esc(m.name)}</span><select data-mid="${esc(m.id)}">${Object.entries(RHE).map(([k,v])=>`<option value="${k}"${m.role===k?' selected':''}>${v}</option>`).join('')}</select></div>`).join('')}</div>`,[['שמור',()=>{Promise.all([...document.querySelectorAll('[data-mid]')].map(s=>{const m=ms.find(x=>x.id===s.dataset.mid);return m.role===s.value?null:sapi('PUT','/members/'+m.id+'/role',{role:s.value})})).then(()=>toast('✅ התפקידים נשמרו')).catch(e=>toast(e.message))},1],['סגור',()=>{}]])};
+async function stStart(){try{ST.me=await sapi('GET','/me');ST.members=await sapi('GET','/members').catch(()=>[])}catch(e){toast('צריך להתחבר לאתר');return}
+ stBar();const id=new URLSearchParams(location.search).get('ep');if(id){ST.projects=await sapi('GET','/projects').catch(()=>[]);stOpen(id)}else setTimeout(A.stEps,300)}
+window.addEventListener('beforeunload',()=>{if(ST.ep&&!ST.ro){if(stChanged().length)stSave();navigator.sendBeacon&&0}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&ST.ep&&!ST.ro&&stChanged().length)stSave()});
+{const _sa=A.saveAss;A.saveAss=()=>{if(ST.ep){stSave('force').then(()=>toast('💾 נשמר באתר'));return}_sa()}}const MENUS=[['קובץ',[['כתוביות חדשות','newFile','Ctrl+N'],['פתח כתוביות…','openSub','Ctrl+O'],['פתח כתוביות מקובץ פרק (MKV)…','openSubMkv'],['פרויקטים בענן…','projects'],0,['שמור כתוביות (ASS)','saveAss','Ctrl+S'],['ייצא ל-SRT…','saveSrt','Ctrl+E'],0,['מאפיינים…','props'],['שינוי שם הפרויקט…','rename']]],
  ['עריכה',[['בטל','undo','Ctrl+Z'],['בצע שוב','redo','Ctrl+Y'],0,['חפש…','find','Ctrl+F'],['חפש הבא','findNextA','F3'],['חפש והחלף…','replace','Ctrl+H'],0,['בחר הכל','selAll','Ctrl+A'],['העתק שורות','copyLines'],['גזור שורות','cutLines'],['מחק שורות','del','Ctrl+Delete']]],
  ['כתוביות',[['מנהל סגנונות…','styles'],['עוזר תרגום…','ta','Ctrl+T'],0,['הצע תרגום לשורה','aiLine','Ctrl+K'],['תרגם שורות לא מתורגמות…','aiBatch'],['מילון מונחים…','glossary','Ctrl+G'],['בודק איות עברית…','spell','F8'],['בדיקת איכות…','qc','F7'],['לשורה הלא מתורגמת הבאה','nextUT','Ctrl+J'],0,['הכנס שורה לפני','insBefore'],['הכנס שורה אחרי','insAfter'],['שכפל שורות','dup','Ctrl+D'],['פצל שורה','split'],['חבר שורות','joinConcat'],0,['מיין לפי זמן התחלה','sortTime'],['הסר תגיות','clearTags']]],
  ['תזמון',[['הזזת זמנים…','shift','Ctrl+I'],0,['הפוך לרציף (שנה התחלה)','contStart'],['הפוך לרציף (שנה סוף)','contEnd'],0,['קבע התחלה לפי הווידאו','setStartV','Ctrl+3'],['קבע סוף לפי הווידאו','setEndV','Ctrl+4']]],
  ['וידאו',[['פתח וידאו…','openVideo'],['🔗 קישור לפרק (לכל הצוות)…','epLink'],['סגור וידאו','closeVideo'],0,['קפוץ לתחילת השורה','goStart','Ctrl+1'],['קפוץ לסוף השורה','goEnd','Ctrl+2']]],
  ['אודיו',[['פתח אודיו…','openAudio'],['פתח אודיו מהווידאו','audioFromVideo'],['סגור אודיו','closeAudio']]],
- ['הגדרות',[['עיצוב ומצב תצוגה…','settings']]],['עזרה',[['קיצורי מקלדת','keys'],['אודות','about']]]];
+ ['צוות',[...(ST.api?[['📚 פרקים באתר…','stEps']]:[]),['🎭 דמויות…','chars'],['📄 קובץ שינויים…','changes'],['🔤 בדיקת פונטים…','fonts']]],['הגדרות',[['עיצוב ומצב תצוגה…','settings']]],['עזרה',[['קיצורי מקלדת','keys'],['אודות','about']]]];
 A.audioFromVideo=()=>{const f=lastVid;if(f)loadAudio(f);else toast('אין וידאו פתוח')};
 let lastVid=null;const _ov=openVid;
 $('#fVid').addEventListener('change',e=>{lastVid=e.target.files[0]||lastVid});
@@ -1052,6 +1134,7 @@ document.body.classList.add('novid');syncToggles();renderGrid();loadEdit();sizeW
 if(QS.get('open')&&(QS.get('src')==='cloud'||QS.get('src')==='team'))setTimeout(()=>openSrv(QS.get('open'),QS.get('src')==='team'?'team':''),300);
 if(QS.get('push')&&QS.get('src')==='local')setTimeout(async()=>{if(!ACC){toast('צריך להתחבר כדי להעלות לענן');accDlg();return}await saveSrv();toast('☁️ הועלה לענן')},400);
 if(QS.get('teamup'))setTimeout(async()=>{if(!ACC){toast('צריך להתחבר');return}projScope='team';projId='t'+Date.now().toString(36);await saveSrv();toast('👥 הועלה לענן המשותף')},400);
+if(ST.api){document.querySelectorAll('#homeBtn,[onclick*="team.html"]').forEach(x=>x.style.display='none');setTimeout(stStart,200)}else setTimeout(()=>loadChars().catch(()=>{}),500);
 if(QS.get('import')){try{const im=JSON.parse(sessionStorage.getItem('heb-sub-import')||'null');sessionStorage.removeItem('heb-sub-import');if(im&&im.text)setTimeout(()=>openSub({name:im.name,text:async()=>im.text}),200)}catch(e){}}
 }
 </script>
