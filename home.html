@@ -77,12 +77,27 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:24px 0}
 <div class="sp"></div>
 <span id="acc" style="color:var(--mute);font-size:14px"></span>
 <button class="mode" id="mode" title="בהיר / כהה">🌙</button>
-<a class="btn o" href="./team.html">👥 מרכז עובדים</a> <a class="btn" href="./index.html">← לעורך</a>
+<a class="btn o" href="./team.html">👥 צוות והודעות <span id="dmN"></span></a> <a class="btn" id="toEd" href="./index.html" style="display:none">← לעורך</a>
 </div></div>
 
 <div class="wrap">
 <h1 id="hello">שלום! 👋</h1>
-<p class="sub">כל העבודות שלך במקום אחד</p>
+<p class="sub" id="subt">כל העבודות שלך במקום אחד</p>
+
+<div id="gate" class="box" style="display:none;text-align:center;padding:30px"></div>
+
+<div id="ntfBox" class="box" style="display:none;margin-bottom:16px"><h3>🔔 התראות <span id="ntfN" class="tag"></span> <button class="btn o" id="ntfRead" style="font-size:12px;padding:2px 8px;float:left">סמן הכול כנקרא</button></h3><div id="ntf"></div></div>
+
+<div id="myBox" style="display:none"><div class="bar2"><h2>📌 הפרקים שלי</h2></div><div class="list" id="myEps"></div></div>
+
+<div id="leadBox" style="display:none">
+<div class="bar2"><h2>📊 התקדמות הצוות</h2><button class="btn" id="newEp">➕ פרק חדש ושיבוץ</button></div>
+<div class="stats" id="lStats"></div>
+<div class="box" style="margin-bottom:16px;overflow:auto"><table id="lTab" style="width:100%;border-collapse:collapse;font-size:14px"></table></div>
+<div class="box" style="margin-bottom:24px"><h3>👤 לפי אנשי צוות</h3><div id="lPeople"></div></div>
+</div>
+
+<div id="own" style="display:none">
 
 <div class="quick">
 <a class="q main" id="cont" href="./index.html"><div class="i">▶️</div><b>להמשיך מאיפה שעצרתי</b><small id="contSub">חוזרים לעבודה האחרונה</small></a>
@@ -121,7 +136,7 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:24px 0}
 <li>Ctrl+Z מבטל את השינוי האחרון</li>
 </ul></div>
 </div>
-
+</div>
 <footer>עורך כתוביות בעברית · גרסת בטא</footer>
 </div>
 <div class="toast" id="toast"></div>
@@ -160,7 +175,7 @@ function week(){const P=read('heb-sub-prog')||{days:{}},D=P.days||{},out=[],nm=[
  $('#week').innerHTML=out.map(o=>{const n=D[o.k]||0;return`<div><b>${n||''}</b><i style="height:${Math.round(85*n/mx)}%"></i>${o.l}</div>`}).join('')}
 week();
 const drop=$('#drop');drop.onclick=()=>$('#file').click();
-function imp(f){if(!f)return;if(!/\.(srt|ass|ssa)$/i.test(f.name)){toast('אפשר רק קבצי SRT או ASS');return}f.text().then(t=>{try{sessionStorage.setItem('heb-sub-import',JSON.stringify({name:f.name,text:t}));location.href='./index.html?import=1'}catch(e){toast('הקובץ גדול מדי, פתח אותו מהעורך')}})}
+function imp(f){if(!f||$('#own').style.display==='none')return;if(!/\.(srt|ass|ssa)$/i.test(f.name)){toast('אפשר רק קבצי SRT או ASS');return}f.text().then(t=>{try{sessionStorage.setItem('heb-sub-import',JSON.stringify({name:f.name,text:t}));location.href='./index.html?import=1'}catch(e){toast('הקובץ גדול מדי, פתח אותו מהעורך')}})}
 $('#file').onchange=e=>imp(e.target.files[0]);
 ['dragenter','dragover'].forEach(n=>addEventListener(n,e=>{e.preventDefault();drop.classList.add('on')}));
 ['dragleave','drop'].forEach(n=>addEventListener(n,e=>{e.preventDefault();if(n==='drop'||!e.relatedTarget)drop.classList.remove('on')}));
@@ -206,8 +221,60 @@ $('#list').onclick=async e=>{
 };
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;[...$('#tabs').children].forEach(x=>x.classList.toggle('on',x===b));render()};
 $('#q').oninput=render;
-render();
-if(acc)api({action:'list'}).then(j=>{cloud=j.files||[];render()}).catch(()=>{cloud=null;cloudErr='לא הצלחתי לטעון מהענן כרגע. נסה לרענן בעוד רגע.';render()});
+/* ---- roles: what this person can see ---- */
+try{sessionStorage.setItem('hs-in','1')}catch(e){}
+const call=async(p,b)=>{const r=await fetch(SRV+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:acc&&acc.token,...b})});const j=await r.json().catch(()=>({error:'אין תשובה מהשרת'}));if(!r.ok)throw j;return j};
+const JOB={translate:'תרגום',edit:'עריכה',both:'תרגום ועריכה'},ST=['חדש','בתרגום','בעריכה','בבדיקה','מוכן'];
+const pct=e=>e.count?Math.round(100*(e.done||0)/e.count):0;
+let STAFF=[],EPS=[],ME='',LEAD=false;
+function showGate(pending){$('#gate').style.display='';$('#subt').textContent='';
+ $('#gate').innerHTML=pending?'<div style="font-size:48px">⏳</div><h2>החשבון שלך ממתין לאישור</h2><p class="sub">המנהל צריך לאשר אותך. אחרי האישור, רענן את הדף.</p>'
+ :'<div style="font-size:48px">🔒</div><h2>המערכת לחברי הצוות בלבד</h2><p class="sub">כדי להיכנס צריך חשבון שהמנהל אישר.</p><a class="btn" href="./index.html?login=1">🔑 התחברות</a>'}
+async function boot(){
+ if(!acc){showGate(false);return}
+ let me;try{me=await call('/api/me',{})}catch(e){if(e.code==='auth'){try{localStorage.removeItem('heb-sub-acc')}catch(_){}acc=null}showGate(false);return}
+ Object.assign(acc,{status:me.status,role:me.role,perms:me.perms});write('heb-sub-acc',acc);
+ if(me.status!=='ok'){showGate(true);return}
+ const canNew=(me.perms||[]).includes('newProject');
+ if(canNew){$('#own').style.display='';$('#toEd').style.display='';render();api({action:'list'}).then(j=>{cloud=j.files||[];render()}).catch(()=>{cloud=null;cloudErr='לא הצלחתי לטעון מהענן כרגע. נסה לרענן בעוד רגע.';render()})}
+ $('#subt').textContent=canNew?'הפרקים, הצוות והעבודות שלך במקום אחד':'הפרקים ששובצת אליהם';
+ try{const s=await call('/api/staff',{});STAFF=s.staff;ME=s.me;LEAD=s.lead}catch(e){}
+ loadNtf();loadEps();loadDm()}
+async function loadNtf(){try{const j=await call('/api/ntf',{});const L=j.list||[],un=L.filter(n=>!n.read).length;$('#ntfBox').style.display=L.length?'':'none';$('#ntfN').textContent=un?un+' חדשות':'';
+ $('#ntf').innerHTML=L.slice(0,8).map(n=>`<div style="padding:6px 0;border-top:1px solid var(--line);${n.read?'opacity:.6':'font-weight:600'}">${esc(n.text)} <small style="color:var(--mute);font-weight:400">· ${ago(n.t)}</small>${n.ep?` <a href="./index.html?ep=${encodeURIComponent(n.ep)}">פתח ←</a>`:''}</div>`).join('')}catch(e){}}
+$('#ntfRead').onclick=async()=>{await call('/api/ntf',{action:'read'}).catch(()=>{});loadNtf()};
+async function loadDm(){try{const j=await call('/api/msg',{action:'threads'});const n=Object.values(j.threads||{}).reduce((s,t)=>s+(t.unread||0),0);$('#dmN').innerHTML=n?`<span class="tag" style="background:var(--bad);color:#fff">${n}</span>`:''}catch(e){}}
+async function loadEps(){let j;try{j=await call('/api/eps',{action:'list'})}catch(e){return}EPS=j.eps||[];
+ const mine=EPS.filter(e=>e.assignees.some(x=>x.uid===ME));
+ $('#myBox').style.display=(mine.length||!LEAD)?'':'none';
+ $('#myEps').innerHTML=mine.length?mine.map(e=>{const my=e.assignees.find(x=>x.uid===ME);return`<div class="item"><span class="nm">📺 ${esc(e.title)}</span><small>התפקיד שלך: <b>${JOB[my.job]}</b> · מצב: ${esc(e.status)} · ${e.video?'🎬 יש וידאו':'אין וידאו עדיין'}</small><div class="bar"><i style="width:${pct(e)}%"></i></div><div class="acts"><a class="op" href="./index.html?ep=${encodeURIComponent(e.id)}">פתח בעורך</a><a href="./team.html?ep=${encodeURIComponent(e.id)}">💬 שיחה</a><span style="flex:1"></span><small style="margin:0">${pct(e)}%</small></div></div>`}).join(''):'<div class="empty">עוד לא שובצת לאף פרק. כשהמנהל ישבץ אותך, הפרק יופיע כאן ותקבל התראה 🔔</div>';
+ if(!LEAD)return;$('#leadBox').style.display='';
+ const tot=EPS.length,ready=EPS.filter(e=>e.status==='מוכן').length,L=EPS.reduce((s,e)=>s+(+e.count||0),0),D=EPS.reduce((s,e)=>s+(+e.done||0),0);
+ $('#lStats').innerHTML=`<div class="st"><div class="n">${tot}</div><small>פרקים</small></div><div class="st"><div class="n">${ready}</div><small>מוכנים</small></div><div class="st"><div class="n">${L?Math.round(100*D/L):0}%</div><small>התקדמות כוללת</small></div><div class="st"><div class="n">${STAFF.length}</div><small>אנשי צוות</small></div>`;
+ const th='style="text-align:right;padding:6px;border-bottom:1px solid var(--line)"',td='style="padding:6px;border-bottom:1px solid var(--line);vertical-align:top"';
+ $('#lTab').innerHTML=tot?`<tr><th ${th}>פרק</th><th ${th}>משובצים</th><th ${th}>מצב</th><th ${th}>התקדמות</th><th ${th}>עודכן</th><th ${th}></th></tr>`+EPS.map(e=>`<tr><td ${td}><b>${esc(e.title)}</b>${e.video?' 🎬':''}</td><td ${td}>${e.assignees.map(x=>esc(x.name)+' <small style="color:var(--mute)">('+JOB[x.job]+')</small>').join('<br>')||'<small style="color:var(--mute)">אף אחד</small>'}</td><td ${td}><select data-st="${esc(e.id)}">${ST.map(s=>`<option${s===e.status?' selected':''}>${s}</option>`).join('')}</select></td><td ${td} style="min-width:130px"><div class="bar" style="margin:4px 0"><i style="width:${pct(e)}%"></i></div><small>${pct(e)}% · ${e.done||0}/${e.count||0} שורות</small></td><td ${td}><small>${ago(e.updated)}${e.lastBy?'<br>✍️ '+esc(String(e.lastBy).replace(/^g:/,'').split('@')[0]):''}</small></td><td ${td} style="white-space:nowrap"><a class="btn" style="padding:2px 8px;font-size:12px" href="./index.html?ep=${encodeURIComponent(e.id)}">פתח</a> <button class="btn o" style="padding:2px 8px;font-size:12px" data-ed="${esc(e.id)}">שיבוץ</button> <button class="btn o" style="padding:2px 8px;font-size:12px;border-color:var(--bad);color:var(--bad)" data-del="${esc(e.id)}">🗑️</button></td></tr>`).join(''):'<tr><td class="empty">עוד אין פרקים. לחץ "➕ פרק חדש ושיבוץ".</td></tr>';
+ const per={};EPS.forEach(e=>e.assignees.forEach(x=>{const p=per[x.uid]||(per[x.uid]={name:x.name,n:0,c:0,d:0});p.n++;p.c+=+e.count||0;p.d+=+e.done||0}));
+ $('#lPeople').innerHTML=Object.values(per).map(p=>`<div style="display:flex;gap:10px;align-items:center;padding:5px 0"><b style="min-width:130px">${esc(p.name)}</b><small style="min-width:70px">${p.n} פרקים</small><div class="bar" style="flex:1;margin:0"><i style="width:${p.c?Math.round(100*p.d/p.c):0}%"></i></div><small>${p.c?Math.round(100*p.d/p.c):0}%</small></div>`).join('')||'<span class="empty" style="border:0;padding:0">עוד אין שיבוצים</span>'}
+$('#lTab').onchange=async e=>{const s=e.target.closest('[data-st]');if(!s)return;try{await call('/api/eps',{action:'update',id:s.dataset.st,status:s.value});toast('המצב עודכן')}catch(err){toast(err.error||'לא עודכן')}};
+$('#lTab').onclick=async e=>{const d=e.target.closest('[data-del]');if(d){const ep=EPS.find(x=>x.id===d.dataset.del);if(!confirm('למחוק את הפרק "'+ep.title+'"? גם הכתוביות והשיחה שלו יימחקו. אי אפשר לבטל.'))return;try{await call('/api/eps',{action:'del',id:ep.id});toast('נמחק');loadEps()}catch(err){toast(err.error||'לא נמחק')}return}
+ const ed=e.target.closest('[data-ed]');if(ed)epDlg(EPS.find(x=>x.id===ed.dataset.ed))};
+$('#newEp').onclick=()=>epDlg(null);
+function epDlg(ep){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;z-index:9;padding:16px';
+ const has=(u,j)=>ep&&ep.assignees.some(x=>x.uid===u&&(x.job===j||x.job==='both'||j==='both'&&false));
+ d.innerHTML=`<div class="box" style="width:min(520px,100%);max-height:90vh;overflow:auto"><h3>${ep?'שיבוץ: '+esc(ep.title):'➕ פרק חדש'}</h3>
+ <label>שם הפרק</label><input id="eT" class="search" style="width:100%;margin:4px 0 10px" value="${esc(ep?ep.title:'')}" placeholder="למשל: וואן פיס 1120">
+ ${ep?'':'<label>קובץ כתוביות (לא חובה)</label><input type="file" id="eF" accept=".srt,.ass,.ssa" style="display:block;margin:4px 0 10px">'}
+ <label>מי עובד על הפרק?</label><div style="margin:6px 0 12px">${STAFF.map(s=>{const a=ep&&ep.assignees.find(x=>x.uid===s.uid);return`<div style="display:flex;gap:8px;align-items:center;padding:4px 0;border-top:1px solid var(--line)"><b style="flex:1">${esc(s.name)}</b><label><input type="checkbox" data-u="${esc(s.uid)}" data-j="translate"${a&&a.job!=='edit'?' checked':''}> מתרגם</label><label><input type="checkbox" data-u="${esc(s.uid)}" data-j="edit"${a&&a.job!=='translate'?' checked':''}> עורך</label></div>`}).join('')||'<span class="empty">אין אנשי צוות מאושרים</span>'}</div>
+ <small style="color:var(--mute)">מי שתשבץ יקבל התראה בעמוד הבית. את הווידאו של הפרק מעלים מתוך העורך: "🔗 פרק" ← "העלה פרק מהמחשב".</small>
+ <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="eOk">${ep?'שמור':'צור פרק'}</button><button class="btn o" id="eNo">ביטול</button></div></div>`;
+ document.body.append(d);d.querySelector('#eNo').onclick=()=>d.remove();
+ d.querySelector('#eOk').onclick=async()=>{const m={};d.querySelectorAll('[data-u]:checked').forEach(c=>{const u=c.dataset.u;m[u]=m[u]?'both':c.dataset.j});const assignees=Object.entries(m).map(([uid,job])=>({uid,job}));
+  const title=d.querySelector('#eT').value.trim();if(!title){toast('צריך שם לפרק');return}
+  try{if(ep){await call('/api/eps',{action:'update',id:ep.id,title,assignees});d.remove();toast('נשמר. המשובצים קיבלו התראה');loadEps();return}
+   const j=await call('/api/eps',{action:'create',title,assignees});const f=d.querySelector('#eF').files[0];d.remove();
+   if(f){const t=await f.text();sessionStorage.setItem('heb-sub-import',JSON.stringify({name:f.name,text:t}));location.href='./index.html?ep='+encodeURIComponent(j.ep.id);return}
+   toast('הפרק נוצר');loadEps()}catch(err){toast(err.error||'לא נשמר')}}}
+boot();
 </script>
 </body>
 </html>

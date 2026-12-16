@@ -299,6 +299,7 @@ legend{padding:0 4px}
 <div id="toast" role="status"></div>
 
 <script src="icons.js"></script>
+<script>/* the home page is the main page: a plain visit to the editor goes there first */try{if(!self.SUBSTUDIO_API&&!location.search&&!sessionStorage.getItem('hs-in'))location.replace('./home.html')}catch(e){}</script>
 <script>
 const SET={theme:'aegisub',mode:'light',ai:'google',gkey:'',showOrig:'on',ctx:'on',fs:'m',dens:'n',warn:'on',adv:'on'};try{Object.assign(SET,JSON.parse(localStorage.getItem('heb-sub-set')||'{}'))}catch(e){}
 {
@@ -781,7 +782,10 @@ function setAcc(j){ACC=j&&{token:j.token,exp:j.exp,kind:j.kind,name:j.name,email
 const ROLE_HE={admin:'אדמין',manager:'מנהל פאנסאב',editor:'עורך/מתרגם',viewer:'צפייה בלבד'};
 const can=p=>!!(ACC&&ACC.status==='ok'&&(ACC.perms||[]).includes(p));
 function gate(){if(!SRV||self.SUBSTUDIO_API)return;let g=$('#gate');const open=ACC&&ACC.status==='ok';
- if(open){if(g)g.remove();document.querySelectorAll('[data-a="aiBatch"],[data-a="aiLine"],#trAll').forEach(x=>x.style.display=can('translate')?'':'none');return}
+ if(open){if(g)g.remove();const hide=(sel,ok)=>document.querySelectorAll(sel).forEach(x=>{const el=x.closest('.drop')?x:x;el.style.display=ok?'':'none'});
+  hide('[data-a="aiBatch"],[data-a="aiLine"],#trAll',can('translate'));
+  hide('[data-a="newFile"],[data-a="openSub"],[data-a="openSubMkv"],[data-a="projects"],[data-a="rename"]',can('newProject'));
+  hide('#epB',can('upload'));return}
  if(!g){g=document.createElement('div');g.id='gate';g.style.cssText='position:fixed;inset:0;z-index:50;background:#0b0f1ae6;backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;color:#fff;text-align:center;padding:20px';document.body.append(g)}
  g.innerHTML=ACC&&ACC.status==='pending'?`<div style="max-width:420px"><div style="font-size:54px">⏳</div><h2 style="margin:8px 0">החשבון שלך ממתין לאישור</h2><p style="opacity:.85;line-height:1.6">${esc(ACC.email||ACC.name||'')}<br>מנהל המערכת צריך לאשר אותך. אחרי האישור, רענן את הדף.<br>יש לך קוד גישה? אפשר להכניס אותו ולהיכנס מיד.</p><button id="gUp" style="padding:10px 18px;border:0;border-radius:10px;background:#4f7cff;color:#fff;font-weight:700;margin:4px">🎟️ יש לי קוד</button><button id="gRe" style="padding:10px 18px;border:0;border-radius:10px;background:#ffffff22;color:#fff;margin:4px">🔄 בדוק שוב</button><button id="gOut" style="padding:10px 18px;border:0;border-radius:10px;background:transparent;color:#fff;opacity:.7;margin:4px">התנתק</button></div>`
  :`<div style="max-width:420px"><div style="font-size:54px">🔒</div><h2 style="margin:8px 0">המערכת לחברי הצוות בלבד</h2><p style="opacity:.85;line-height:1.6">כדי להשתמש בעורך צריך להתחבר עם חשבון שהמנהל אישר.</p><button id="gIn" style="padding:12px 26px;border:0;border-radius:10px;background:linear-gradient(135deg,#4f7cff,#7b5cff);color:#fff;font-weight:700;font-size:16px">🔑 התחברות</button></div>`;
@@ -1137,15 +1141,39 @@ else{doc=newDoc();doc.lines=[line(0,5000,'')];projName='ללא שם'}
 const QS=new URLSearchParams(location.search);
 if(QS.get('new')){doc=newDoc();doc.lines=[line(0,5000,'')];projName='ללא שם';projId=null}
 else if(QS.get('open')&&QS.get('src')==='local'){try{const r=JSON.parse(localStorage.getItem('heb-sub-recent')||'[]').find(x=>x.id===QS.get('open'));if(r){doc=r.d;projId=r.id;projName=r.name}}catch(e){}}
+/* ---- episodes from the home page: shared file + video from the server + episode chat ---- */
+let EP=null;
+async function epOpen(id){if(!ACC){accDlg(()=>epOpen(id));return}
+ try{const g=await srv('/api/eps',{token:ACC.token,action:'get',id});EP=g.ep;
+  const v=(await srv('/api/files',{token:ACC.token,scope:'org',action:'get',id})).file;
+  let im=null;try{im=JSON.parse(sessionStorage.getItem('heb-sub-import')||'null');sessionStorage.removeItem('heb-sub-import')}catch(e){}
+  if(v.empty&&im&&im.text){await Promise.resolve(openSub({name:im.name,text:async()=>im.text}));await slp(300)}
+  else if(!v.empty){undo.push(snap());doc=parseASS(v.ass);let o=[];try{o=JSON.parse(v.orig||'[]')}catch(e){}doc.lines.forEach((l,i)=>l.orig=o[i]||'');act=0;selSet=new Set([0]);pend=null;touch()}
+  projScope='org';projId=id;projName=EP.title;if(v.empty&&im)saveSrv();
+  epBar();toast('📺 פרק: '+EP.title);
+  const u=EP.video||epGet();if(u&&String(u).split(/\s+/).filter(Boolean).every(epDirect))epPlay(u);
+ }catch(e){toast(e.message||'לא הצלחתי לפתוח את הפרק')}}
+{const _es=epSet;epSet=u=>{_es(u);if(EP&&projScope==='org'&&ACC)srv('/api/eps',{token:ACC.token,action:'video',id:EP.id,video:u||''}).then(()=>{EP.video=u;toast('🎬 הווידאו נשמר בשרת לכל מי שעובד על הפרק')}).catch(e=>toast(e.message||'הווידאו לא נשמר בשרת'))}}
+const EPST=['חדש','בתרגום','בעריכה','בבדיקה','מוכן'];
+function epBar(){let b=$('#epBar');if(!b){b=document.createElement('div');b.id='epBar';b.style.cssText='display:flex;gap:8px;align-items:center;padding:4px 10px;background:#2f6bff;color:#fff;font-size:13px;flex-wrap:wrap';document.querySelector('.mbar').after(b)}
+ b.innerHTML=`<b>📺 ${esc(EP.title)}</b><span>· מצב:</span><select id="epSt" style="font:inherit;border-radius:4px">${EPST.map(s=>`<option${s===EP.status?' selected':''}>${s}</option>`).join('')}</select><button id="epChat" style="border:1px solid #fff;background:transparent;color:#fff;border-radius:4px;padding:1px 10px;cursor:pointer">💬 שיחה על הפרק</button><span style="flex:1"></span><span style="opacity:.85">נשמר אוטומטית לשרת</span>`;
+ $('#epSt').onchange=e=>srv('/api/eps',{token:ACC.token,action:'status',id:EP.id,status:e.target.value}).then(()=>{EP.status=e.target.value;toast('המצב עודכן')}).catch(err=>toast(err.message||'לא עודכן'));
+ $('#epChat').onclick=()=>chatDlg('ep:'+EP.id,'💬 '+EP.title)}
+async function chatDlg(to,title){
+ dialog(title,`<div id="chL" style="height:320px;overflow:auto;background:var(--bg2,#0001);border-radius:8px;padding:8px;min-width:min(420px,80vw)">טוען…</div><div style="display:flex;gap:6px;margin-top:8px"><input id="chT" placeholder="כתוב הודעה…" style="flex:1"><button id="chS">שלח</button></div>`,[['סגור',()=>{}]]);
+ const draw=async()=>{try{const j=await srv('/api/msg',{token:ACC.token,action:'thread',to});const L=$('#chL');if(!L)return;L.innerHTML=j.msgs.length?j.msgs.map(m=>`<div style="margin:4px 0;text-align:${m.from===j.me?'left':'right'}"><span style="display:inline-block;max-width:80%;padding:5px 10px;border-radius:10px;background:${m.from===j.me?'#2f6bff':'#8884'};color:${m.from===j.me?'#fff':'inherit'}"><small style="opacity:.75">${esc(m.name)} · ${new Date(m.t).toLocaleString('he-IL',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'numeric'})}</small><br>${esc(m.text)}</span></div>`).join(''):'<p style="opacity:.6">עוד אין הודעות. כתוב ראשון 🙂</p>';L.scrollTop=L.scrollHeight}catch(e){$('#chL').textContent=e.message||'לא נטען'}};
+ const send=async()=>{const t=$('#chT').value.trim();if(!t)return;$('#chT').value='';try{await srv('/api/msg',{token:ACC.token,action:'send',to,text:t});draw()}catch(e){toast(e.message||'לא נשלח')}};
+ $('#chS').onclick=send;$('#chT').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();send()}};draw()}
 async function openSrv(id,scope){if(!ACC)return;try{const j=await srv('/api/files',{token:ACC.token,scope:scope||'',action:'get',id});projScope=scope||'';const v=j.file;undo.push(snap());doc=parseASS(v.ass);let o=[];try{o=JSON.parse(v.orig||'[]')}catch(e){}doc.lines.forEach((l,i)=>l.orig=o[i]||'');projId=id;projName=v.name;act=0;selSet=new Set([0]);pend=null;touch();toast((projScope?'👥 ':'')+'נפתח: '+v.name)}catch(e){toast('לא הצלחתי לפתוח מהענן')}}
 if(QS.get('login')&&!ACC)setTimeout(()=>accDlg(),400);
-if(QS.get('open')||QS.get('new')||QS.get('import')||QS.get('teamup')||QS.get('login'))try{history.replaceState(null,'',location.pathname)}catch(e){}
+if(QS.get('open')||QS.get('new')||QS.get('import')||QS.get('teamup')||QS.get('login')||QS.get('ep'))try{history.replaceState(null,'',location.pathname)}catch(e){}
 document.body.classList.add('novid');syncToggles();renderGrid();loadEdit();sizeWave();
 if(QS.get('open')&&(QS.get('src')==='cloud'||QS.get('src')==='team'))setTimeout(()=>openSrv(QS.get('open'),QS.get('src')==='team'?'team':''),300);
 if(QS.get('push')&&QS.get('src')==='local')setTimeout(async()=>{if(!ACC){toast('צריך להתחבר כדי להעלות לענן');accDlg();return}await saveSrv();toast('☁️ הועלה לענן')},400);
 if(QS.get('teamup'))setTimeout(async()=>{if(!ACC){toast('צריך להתחבר');return}projScope='team';projId='t'+Date.now().toString(36);await saveSrv();toast('👥 הועלה לענן המשותף')},400);
 if(ST.api){document.querySelectorAll('#homeBtn,[onclick*="team.html"]').forEach(x=>x.style.display='none');setTimeout(stStart,200)}else setTimeout(()=>loadChars().catch(()=>{}),500);
-if(QS.get('import')){try{const im=JSON.parse(sessionStorage.getItem('heb-sub-import')||'null');sessionStorage.removeItem('heb-sub-import');if(im&&im.text)setTimeout(()=>openSub({name:im.name,text:async()=>im.text}),200)}catch(e){}}
+if(QS.get('ep'))setTimeout(()=>epOpen(QS.get('ep')),350);
+if(QS.get('import')&&!QS.get('ep')){try{const im=JSON.parse(sessionStorage.getItem('heb-sub-import')||'null');sessionStorage.removeItem('heb-sub-import');if(im&&im.text)setTimeout(()=>openSub({name:im.name,text:async()=>im.text}),200)}catch(e){}}
 }
 </script>
 </body>
