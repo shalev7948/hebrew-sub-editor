@@ -307,7 +307,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const HEB=/[\u0590-\u05FF]/,RLM='\u200F';
 const SF=['Name','Fontname','Fontsize','PrimaryColour','SecondaryColour','OutlineColour','BackColour','Bold','Italic','Underline','StrikeOut','ScaleX','ScaleY','Spacing','Angle','BorderStyle','Outline','Shadow','Alignment','MarginL','MarginR','MarginV','Encoding'];
-const defStyle=n=>({Name:n||'Default',Fontname:'Arial',Fontsize:'60',PrimaryColour:'&H00FFFFFF',SecondaryColour:'&H000000FF',OutlineColour:'&H00000000',BackColour:'&H80000000',Bold:'0',Italic:'0',Underline:'0',StrikeOut:'0',ScaleX:'100',ScaleY:'100',Spacing:'0',Angle:'0',BorderStyle:'1',Outline:'3',Shadow:'1',Alignment:'2',MarginL:'20',MarginR:'20',MarginV:'40',Encoding:'1'});
+const defStyle=n=>({Name:n||'Default',Fontname:'AhlaB',Fontsize:'72',PrimaryColour:'&H00FFFFFF',SecondaryColour:'&H000000FF',OutlineColour:'&H00000000',BackColour:'&H80000000',Bold:'0',Italic:'0',Underline:'0',StrikeOut:'0',ScaleX:'100',ScaleY:'100',Spacing:'0',Angle:'0',BorderStyle:'1',Outline:'3',Shadow:'1',Alignment:'2',MarginL:'20',MarginR:'20',MarginV:'40',Encoding:'1'});
 let doc,act=0,selSet=new Set([0]),undo=[],redo=[],dirty=false,projId=null,projName='פרויקט חדש';
 let pend=null; // uncommitted audio timing {start,end}
 const opt={autoCommit:false,nextOnCommit:true,autoScroll:true};
@@ -1149,14 +1149,14 @@ async function epOpen(id){if(!ACC){accDlg(()=>epOpen(id));return}
   let im=null;try{im=JSON.parse(sessionStorage.getItem('heb-sub-import')||'null');sessionStorage.removeItem('heb-sub-import')}catch(e){}
   if(v.empty&&im&&im.text){await Promise.resolve(openSub({name:im.name,text:async()=>im.text}));await slp(300)}
   else if(!v.empty){undo.push(snap());doc=parseASS(v.ass);let o=[];try{o=JSON.parse(v.orig||'[]')}catch(e){}doc.lines.forEach((l,i)=>l.orig=o[i]||'');act=0;selSet=new Set([0]);pend=null;touch()}
-  projScope='org';projId=id;projName=EP.title;if(v.empty&&im)saveSrv();
+  projScope='org';projId=id;projName=EP.title;try{EDS=JSON.parse(v.eds||'{}')||{}}catch(e){EDS={}}if(Array.isArray(EDS))EDS={};EBASE=doc.lines.map(l=>l.text);srv('/api/staff',{token:ACC.token}).then(s=>{EPME=s.me}).catch(()=>{});epPresence();if(v.empty&&im)saveSrv();
   epBar();toast('📺 פרק: '+EP.title);
   const u=EP.video||epGet();if(u&&String(u).split(/\s+/).filter(Boolean).every(epDirect))epPlay(u);
  }catch(e){toast(e.message||'לא הצלחתי לפתוח את הפרק')}}
 {const _es=epSet;epSet=u=>{_es(u);if(EP&&projScope==='org'&&ACC)srv('/api/eps',{token:ACC.token,action:'video',id:EP.id,video:u||''}).then(()=>{EP.video=u;toast('🎬 הווידאו נשמר בשרת לכל מי שעובד על הפרק')}).catch(e=>toast(e.message||'הווידאו לא נשמר בשרת'))}}
 const EPST=['חדש','בתרגום','בעריכה','בבדיקה','מוכן'];
 function epBar(){let b=$('#epBar');if(!b){b=document.createElement('div');b.id='epBar';b.style.cssText='display:flex;gap:8px;align-items:center;padding:4px 10px;background:#2f6bff;color:#fff;font-size:13px;flex-wrap:wrap';document.querySelector('.mbar').after(b)}
- b.innerHTML=`<b>📺 ${esc(EP.title)}</b><span>· מצב:</span><select id="epSt" style="font:inherit;border-radius:4px">${EPST.map(s=>`<option${s===EP.status?' selected':''}>${s}</option>`).join('')}</select><button id="epChat" style="border:1px solid #fff;background:transparent;color:#fff;border-radius:4px;padding:1px 10px;cursor:pointer">💬 שיחה על הפרק</button><span style="flex:1"></span><span style="opacity:.85">נשמר אוטומטית לשרת</span>`;
+ b.innerHTML=`<b>📺 ${esc(EP.title)}</b><span>· מצב:</span><select id="epSt" style="font:inherit;border-radius:4px">${EPST.map(s=>`<option${s===EP.status?' selected':''}>${s}</option>`).join('')}</select><button id="epChat" style="border:1px solid #fff;background:transparent;color:#fff;border-radius:4px;padding:1px 10px;cursor:pointer">💬 שיחה על הפרק</button><span id="epWho" style="display:none;background:#ffb020;color:#000;border-radius:4px;padding:1px 8px;font-weight:700"></span><span style="flex:1"></span><span style="opacity:.85">נשמר אוטומטית לשרת</span>`;
  $('#epSt').onchange=e=>srv('/api/eps',{token:ACC.token,action:'status',id:EP.id,status:e.target.value}).then(()=>{EP.status=e.target.value;toast('המצב עודכן')}).catch(err=>toast(err.message||'לא עודכן'));
  $('#epChat').onclick=()=>chatDlg('ep:'+EP.id,'💬 '+EP.title)}
 async function chatDlg(to,title){
@@ -1164,6 +1164,57 @@ async function chatDlg(to,title){
  const draw=async()=>{try{const j=await srv('/api/msg',{token:ACC.token,action:'thread',to});const L=$('#chL');if(!L)return;L.innerHTML=j.msgs.length?j.msgs.map(m=>`<div style="margin:4px 0;text-align:${m.from===j.me?'left':'right'}"><span style="display:inline-block;max-width:80%;padding:5px 10px;border-radius:10px;background:${m.from===j.me?'#2f6bff':'#8884'};color:${m.from===j.me?'#fff':'inherit'}"><small style="opacity:.75">${esc(m.name)} · ${new Date(m.t).toLocaleString('he-IL',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'numeric'})}</small><br>${esc(m.text)}</span></div>`).join(''):'<p style="opacity:.6">עוד אין הודעות. כתוב ראשון 🙂</p>';L.scrollTop=L.scrollHeight}catch(e){$('#chL').textContent=e.message||'לא נטען'}};
  const send=async()=>{const t=$('#chT').value.trim();if(!t)return;$('#chT').value='';try{await srv('/api/msg',{token:ACC.token,action:'send',to,text:t});draw()}catch(e){toast(e.message||'לא נשלח')}};
  $('#chS').onclick=send;$('#chT').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();send()}};draw()}
+/* ---- קרדיטים: תמיד של האתר + של הצוות לפי השיבוץ; סגנון Main = AhlaB 72 ---- */
+const SITE_CR=[[0,10000],[600000,620000],[1340000,1460000]],CR_TXT='{\\pos(296,160)}תורגם בעבור\\NAniplus.co';
+function mainStyle(d){let s=d.styles.find(x=>x.Name==='Main');if(!s){s=defStyle('Main');d.styles.push(s)}Object.assign(s,{Fontname:'AhlaB',Fontsize:'72',Outline:'3',Shadow:'1'})}
+async function teamCredit(){if(!EP||!ACC)return'';try{const j=await srv('/api/eps',{token:ACC.token,action:'credits',id:EP.id});const by={translate:[],edit:[]};j.list.forEach(x=>(x.job==='both'?['translate','edit']:[x.job]).forEach(k=>by[k]&&by[k].push(x.credit)));const P=[];if(by.translate.length)P.push('תרגום: '+[...new Set(by.translate)].join(', '));if(by.edit.length)P.push('עריכה: '+[...new Set(by.edit)].join(', '));return P.join('\\N')}catch(e){return''}}
+async function withCredits(){const d=JSON.parse(JSON.stringify(doc));mainStyle(d);const has=t=>d.lines.some(l=>(l.text||'').includes(t));const mk=(s,e,t,a)=>{const l=line(s,e,t,'Main');l.actor=a;return l};const add=[];
+ const tc=await teamCredit();if(tc&&!has(tc))add.push(mk(10000,20000,'{\\pos(296,160)}'+tc,'Credits'));
+ if(!has('Aniplus.co'))SITE_CR.forEach(([s,e])=>add.push(mk(s,e,CR_TXT,'Marja')));d.lines=[...add,...d.lines];return d}
+{const _sa=A.saveAss;A.saveAss=async()=>{if(ST.ep)return _sa();save((projName||'כתוביות')+'.ass','﻿'+toASS(await withCredits()))}}
+A.saveSrt=async()=>save((projName||'כתוביות')+'.srt','﻿'+toSRT(await withCredits()));
+/* ---- התקדמות עריכה נפרדת: שורה נחשבת "נערכה" רק כשעורך שינה שורה שכבר תורגמה ---- */
+let EDS={},EBASE=null,EPME='';
+const myJob=()=>{const x=EP&&(EP.assignees||[]).find(a=>a.uid===EPME);return x?x.job:''};
+function edTrack(){if(!EP||!EBASE)return;const j=myJob();if(j!=='edit'&&j!=='both'){EBASE=doc.lines.map(l=>l.text);return}
+ doc.lines.forEach((l,i)=>{const b=EBASE[i];if(b===undefined||l.text===b)return;if(j==='edit'||HEB.test(b)){if(!(i in EDS))EDS[i]=b}});EBASE=doc.lines.map(l=>l.text)}
+{const _srv=srv;srv=async(p,b)=>{if(p==='/api/files'&&b&&b.scope==='org'&&b.action==='put'&&EP){edTrack();b.edited=Object.keys(EDS).length;b.eds=JSON.stringify(EDS)}return _srv(p,b)}}
+/* ---- מי עוד בפרק עכשיו ---- */
+let EPW=null,EPO='';
+function epPresence(){clearInterval(EPW);const go=async()=>{if(!EP||!ACC)return;try{const j=await srv('/api/eps',{token:ACC.token,action:'here',id:EP.id});const n=j.others.map(o=>o.name).join(', ');const w=$('#epWho');if(w){w.textContent=n?'👀 גם '+n+' בפרק עכשיו':'';w.style.display=n?'':'none'}if(n&&n!==EPO)toast('👀 '+n+' נכנס/ה לפרק שאתה עובד עליו');EPO=n}catch(e){}};go();EPW=setInterval(go,25000)}
+/* ---- פרק מהמחשב עובר תמיד דרך המערכת ---- */
+{const _os=openSub;openSub=async f=>{const can=!EP&&ACC&&ACC.status==='ok'&&SRV&&!self.SUBSTUDIO_API&&(ACC.perms||[]).includes('newProject')&&!/\.(mkv|mks|webm)$/i.test(f.name);await _os(f);if(!can)return;
+ try{toast('⬆️ מעלה את הפרק למערכת…');const s=await srv('/api/staff',{token:ACC.token});const j=await srv('/api/eps',{token:ACC.token,action:'create',title:projName,assignees:[{uid:s.me,job:'both'}]});
+  EP=j.ep;EPME=s.me;projScope='org';projId=EP.id;projName=EP.title;await saveSrv();EBASE=doc.lines.map(l=>l.text);EDS={};epBar();epPresence();try{history.replaceState(null,'',location.pathname+'?ep='+encodeURIComponent(EP.id))}catch(e){}
+  toast('✅ הפרק עלה למערכת ונשמר בשרת. עכשיו אפשר להעלות גם את הווידאו');setTimeout(()=>{if((ACC.perms||[]).includes('upload'))epDlg()},1200)}catch(e){toast('לא הצלחתי להעלות למערכת: '+(e.message||e.error||''))}}}
+{const _o=openVid;openVid=f=>{_o(f);if(EP&&ACC&&(ACC.perms||[]).includes('upload')&&!EP.video){if(/\.(mp4|webm|m4v)$/i.test(f.name))setTimeout(()=>novaUpload(f),400);else toast('כדי שכולם יראו את הווידאו מהשרת, צריך קובץ MP4')}}}
+/* ---- דמויות: זיהוי מין לפי השם + דמויות ראשיות למעלה ---- */
+function guessGender(n){n=(n||'').trim().toLowerCase().replace(/[-_ ](san|sama|kun|chan|senpai|sensei)$/,'');if(!n||!/[a-z]/.test(n))return'';const w=n.split(/\s+/).pop();
+ if(/(suke|rou|ro|ji|ichi|zou|hei|kun|maru|to|go|shi)$/.test(w))return'm';
+ if(/(ko|mi|ka|na|ne|ri|ra|yo|ho|ie|ia|ai|ui|ata|hime|ella|ette|ina|lyn|ue|e)$/.test(w))return'f';
+ if(/(ta|chi|ou|ke|ki|ya|ma|tsu|ru|o|n|r|s|k|d|t|l|g|y)$/.test(w))return'm';
+ if(/a$/.test(w))return'f';return''}
+function charLines(c){const k=(c.name||'').toLowerCase();return doc.lines.filter(l=>(l.actor||'').trim().toLowerCase()===k).length}
+{const _lc=loadChars;loadChars=async()=>{await _lc();let ch=false;ST.chars.forEach(c=>{if(!c.gender){const g=guessGender(c.name);if(g){c.gender=g;c.guess='1';ch=true}}});if(ch&&!ST.ep)saveLocalChars(ST.chars);try{loadEdit()}catch(e){}}}
+A.chars=async()=>{await loadChars();const L=ST.chars.slice().sort((a,b)=>(b.main?1:0)-(a.main?1:0)||charLines(b)-charLines(a));
+ const row=c=>`<tr data-c="${esc(c.id)}"${c.main?' style="background:#ffd54a22"':''}><td style="text-align:center"><input type="checkbox" data-k="main"${c.main?' checked':''} title="דמות ראשית – תמיד למעלה"></td><td><input value="${esc(c.name)}" data-k="name" style="width:110px"></td><td><input value="${esc(c.nameHe||'')}" data-k="nameHe" style="width:110px" placeholder="שם בעברית"></td><td><select data-k="gender"><option value="">—</option><option value="m"${c.gender==='m'?' selected':''}>זכר</option><option value="f"${c.gender==='f'?' selected':''}>נקבה</option></select>${c.guess&&c.gender?' <small title="ניחוש לפי השם. בדוק">🤖</small>':''}</td><td><input type="color" value="${esc(c.color||'#888888')}" data-k="color"></td><td><input value="${esc(c.notes||'')}" data-k="notes" style="width:140px" placeholder="הערות"></td><td style="color:var(--mut);font-size:12px">${charLines(c)}</td></tr>`;
+ dialog('🎭 דמויות'+(ST.proj?' – '+ST.proj.title:''),`<p style="margin:0 0 8px;color:var(--mut)">דמויות מהקובץ נוספות לבד, והמין שלהן מנוחש לפי השם (🤖 = ניחוש, כדאי לבדוק). ⭐ = דמות ראשית, תמיד בראש הטבלה.</p><div style="max-height:55vh;overflow:auto"><table class="chT"><thead><tr><th>⭐</th><th>שם במקור</th><th>שם בעברית</th><th>מין</th><th>צבע</th><th>הערות</th><th>שורות</th></tr></thead><tbody>${L.map(row).join('')}</tbody></table></div>`,
+ [['שמור',()=>{const out=[];document.querySelectorAll('.chT tbody tr').forEach(tr=>{const old=ST.chars.find(x=>x.id===tr.dataset.c)||{};const c={id:tr.dataset.c};tr.querySelectorAll('[data-k]').forEach(x=>c[x.dataset.k]=x.type==='checkbox'?(x.checked?'1':''):x.value);c.guess=old.guess&&old.gender===c.gender?'1':'';out.push(c)});ST.chars=out;
+  if(ST.ep&&ST.proj){Promise.all(out.map(c=>sapi('PUT','/projects/'+ST.proj.id+'/characters/'+c.id,c))).then(()=>toast('✅ הדמויות נשמרו')).catch(e=>toast(e.message))}else{saveLocalChars(out);toast('✅ הדמויות נשמרו')}loadEdit()},1],['ביטול',()=>{}]])};
+/* ---- קובץ שינויים: לפני/אחרי, מילים שהשתנו באדום/ירוק ---- */
+function wdiff(a,b){const X=(a||'').split(/(\s+)/).filter(s=>s!==''),Y=(b||'').split(/(\s+)/).filter(s=>s!=='');const n=X.length,m=Y.length;
+ if(n*m>200000)return{a:'<del>'+esc(a)+'</del>',b:'<ins>'+esc(b)+'</ins>'};const T=Array.from({length:n+1},()=>new Uint16Array(m+1));
+ for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)T[i][j]=X[i]===Y[j]?T[i+1][j+1]+1:Math.max(T[i+1][j],T[i][j+1]);
+ let i=0,j=0,x='',y='';while(i<n&&j<m){if(X[i]===Y[j]){x+=esc(X[i]);y+=esc(Y[j]);i++;j++}else if(T[i+1][j]>=T[i][j+1])x+='<del>'+esc(X[i++])+'</del>';else y+='<ins>'+esc(Y[j++])+'</ins>'}
+ while(i<n)x+='<del>'+esc(X[i++])+'</del>';while(j<m)y+='<ins>'+esc(Y[j++])+'</ins>';return{a:x,b:y}}
+const DCSS='.dfT{border-collapse:collapse;width:100%;font-size:14px;direction:rtl}.dfT td,.dfT th{border:1px solid #8884;padding:5px 7px;vertical-align:top;text-align:right}.dfT th{background:#8882;position:sticky;top:0}.dfT .o{background:#ff4d4f14}.dfT .n{background:#2ecc7114}.dfT del{background:#ff4d4f66;color:inherit;text-decoration:line-through;border-radius:3px}.dfT ins{background:#2ecc7166;color:inherit;text-decoration:none;border-radius:3px}.dfT .num{color:#888;font-size:12px;white-space:nowrap}.dfT .src{color:#888;font-size:12px}';
+A.changes=async()=>{const pl=t=>(t||'').replace(/\{[^}]*\}/g,'').replace(/\\N|\\n/g,' / ');let edsLoad=EDS;
+ const rows=[];doc.lines.forEach((l,i)=>{const before=(i in edsLoad)?edsLoad[i]:null;const was=before!==null?before:(l.orig||'');if(!l.text||pl(l.text)===pl(was))return;rows.push({i,l,was,kind:before!==null?'עריכה':'תרגום'})});
+ const title=('קובץ שינויים – '+(EP?EP.title:(ST.ep?'פרק '+ST.ep.number:projName))).trim();
+ const tab=`<table class="dfT"><tr><th>#</th><th>זמן / דמות</th><th>לפני</th><th>אחרי</th></tr>${rows.map(r=>{const d=wdiff(pl(r.was),pl(r.l.text));return`<tr><td class="num">${r.i+1}<br>${r.kind}</td><td class="num">${fmt(r.l.start)}<br>${esc(r.l.actor||'')}</td><td class="o">${d.a||'<span class="src">(ריק)</span>'}${r.kind==='עריכה'&&r.l.orig?`<div class="src">מקור: ${esc(pl(r.l.orig))}</div>`:''}</td><td class="n">${d.b}</td></tr>`}).join('')}</table>`;
+ const sum=`שורות: ${doc.lines.length} · שונו: ${rows.length} (עריכה: ${rows.filter(r=>r.kind==='עריכה').length}, תרגום: ${rows.filter(r=>r.kind==='תרגום').length})`;
+ dialog('📄 '+title,`<style>${DCSS}</style><p style="margin:0 0 8px">${sum}. <span style="background:#ff4d4f66;border-radius:3px;padding:0 4px">אדום</span> = נמחק, <span style="background:#2ecc7166;border-radius:3px;padding:0 4px">ירוק</span> = נוסף.</p><div style="max-height:62vh;overflow:auto;min-width:min(860px,90vw)">${rows.length?tab:'<p>אין שינויים עדיין.</p>'}</div>`,
+ [['⬇️ הורד כקובץ',()=>{const h=`<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font-family:Arial,sans-serif;margin:20px}${DCSS}</style></head><body><h2>${esc(title)}</h2><p>${sum} · נוצר: ${new Date().toLocaleString('he-IL')}</p>${tab}</body></html>`;save(title+'.html',new Blob([h],{type:'text/html'}));return false}],['סגור',()=>{},1]])};
 async function openSrv(id,scope){if(!ACC)return;try{const j=await srv('/api/files',{token:ACC.token,scope:scope||'',action:'get',id});projScope=scope||'';const v=j.file;undo.push(snap());doc=parseASS(v.ass);let o=[];try{o=JSON.parse(v.orig||'[]')}catch(e){}doc.lines.forEach((l,i)=>l.orig=o[i]||'');projId=id;projName=v.name;act=0;selSet=new Set([0]);pend=null;touch();toast((projScope?'👥 ':'')+'נפתח: '+v.name)}catch(e){toast('לא הצלחתי לפתוח מהענן')}}
 if(QS.get('login')&&!ACC)setTimeout(()=>accDlg(),400);
 if(QS.get('open')||QS.get('new')||QS.get('import')||QS.get('teamup')||QS.get('login')||QS.get('ep'))try{history.replaceState(null,'',location.pathname)}catch(e){}
