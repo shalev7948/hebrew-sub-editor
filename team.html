@@ -35,6 +35,7 @@ h1{font-size:24px;margin:8px 0 2px}.sub{color:var(--mute);margin:0 0 18px}
 .empty{color:var(--mute);padding:6px}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:9px 18px;border-radius:8px;opacity:0;transition:.2s;pointer-events:none}.toast.on{opacity:1}
 </style>
+<link rel="stylesheet" href="theme.css">
 </head>
 <body>
 <div class="top"><div class="in">
@@ -64,7 +65,8 @@ async function boot(){
  try{const s=await call('/api/staff',{});STAFF=s.staff;ME=s.me}catch(e){app.innerHTML='<div class="box" style="text-align:center;padding:30px"><div style="font-size:48px">⏳</div><h2>'+esc(e.error||'אין גישה')+'</h2></div>';return}
  try{EPS=(await call('/api/eps',{action:'list'})).eps||[]}catch(e){}
  $('#acc').textContent='✅ '+((STAFF.find(s=>s.uid===ME)||{}).name||'');
- app.innerHTML=`<h1>הצוות 👥</h1><p class="sub">כל אנשי הצוות המאושרים. לוחצים על אדם או על פרק כדי לשלוח הודעה.</p>
+ app.innerHTML=`<div class="screen" data-tc="00:00:01.00 – 00:00:04.00"><h1>הצוות 👥</h1><p class="sub">כל אנשי הצוות המאושרים. לוחצים על אדם או על פרק כדי לשלוח הודעה.</p></div>
+
  <div class="grid"><div><div class="box" style="margin-bottom:12px"><h2>📺 שיחות על פרקים</h2><div id="epl"></div></div><div class="box"><h2>👤 אנשי הצוות (${STAFF.length})</h2><div id="ppl"></div></div></div>
  <div class="box"><h2 id="chT">בחר אדם או פרק כדי להתחיל שיחה</h2><div id="msgs"><p class="empty">ההודעות יופיעו כאן.</p></div>
  <div class="send"><input id="txt" placeholder="כתוב הודעה…" disabled><button class="btn" id="go" disabled>שלח</button></div></div></div>`;

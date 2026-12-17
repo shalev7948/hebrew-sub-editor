@@ -1,0 +1,47 @@
+/* עיצוב משותף: דף הבית, צוות והודעות, פרטיות.
+   הרעיון: "מסך עם כתובית" – הכותרת של כל דף נראית כמו שורת כתוביות על פריים של אנימה. */
+@import url('https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Secular+One&display=swap');
+:root{
+ --bg:#eef0f7;--card:#ffffff;--card2:#e4e7f3;--line:#d3d7e6;--txt:#1e2140;--mute:#646a8a;
+ --acc:#3a5bff;--ok:#18a35b;--bad:#e04848;--sub:#ffd23f;--ink:#1e2140;--edit:#8a5cff;
+ --r:10px;--disp:"Secular One","Rubik",system-ui,sans-serif}
+html[data-mode=dark]{--bg:#14162b;--card:#1e2140;--card2:#272b52;--line:#33386a;--txt:#eceefb;--mute:#a3a8cc;--acc:#7b93ff}
+body{font-family:"Rubik",system-ui,Arial,sans-serif;font-size:15px;line-height:1.55}
+:focus-visible{outline:3px solid var(--sub);outline-offset:2px;border-radius:4px}
+
+/* סרגל עליון כהה, כמו מסגרת של נגן */
+.top{background:var(--ink);border-bottom:0;color:#fff}
+.top .logo{font-family:var(--disp);font-weight:400;font-size:20px;letter-spacing:.2px;color:#fff}
+.top .beta{background:var(--sub);color:var(--ink)}
+.top #acc{color:#c9cdf0!important}
+.top .mode{border-color:#ffffff33;color:#fff}
+.top .btn{background:var(--sub);border-color:var(--sub);color:var(--ink)}
+.top .btn.o{background:transparent;border-color:#ffffff55;color:#fff}
+.top .btn:hover{filter:brightness(1.06)}
+
+/* הכותרת: פריים כהה, והברכה יושבת בתחתית כמו כתובית */
+.screen{background:radial-gradient(120% 140% at 80% 0%,#2c3170 0%,var(--ink) 60%);border-radius:18px;margin:4px 0 22px;padding:46px 20px 26px;text-align:center;position:relative}
+.screen::before{content:attr(data-tc);position:absolute;top:12px;inset-inline-start:18px;font-size:12px;color:#ffffff66;font-variant-numeric:tabular-nums}
+.screen h1{font-family:var(--disp);font-weight:400;font-size:clamp(26px,4.4vw,40px);line-height:1.2;margin:0;color:#fff;
+ text-shadow:0 0 1px #000,2px 2px 0 #000,-2px 2px 0 #000,2px -2px 0 #000,-2px -2px 0 #000,0 3px 0 #000,0 -3px 0 #000,3px 0 0 #000,-3px 0 0 #000}
+.screen .sub{color:var(--sub);margin:10px 0 0;font-weight:500;text-shadow:0 1px 0 #000}
+@media(max-width:600px){.screen{padding:36px 14px 20px;border-radius:12px}}
+
+h2,.bar2 h2{font-family:var(--disp);font-weight:400;font-size:21px}
+.box h3,.box h2{font-family:var(--disp);font-weight:400;font-size:18px}
+
+/* כרטיסים שקטים: גבול דק, בלי צללים */
+.box,.item,.st,.q,.empty{border-radius:var(--r)}
+.item{transition:border-color .15s}
+.item:hover{border-color:var(--acc)}
+.st{border-inline-start:4px solid var(--acc)}
+.st .n{font-family:var(--disp);font-weight:400;font-size:28px;line-height:1.1}
+.btn{border-radius:8px;font-weight:500}
+.btn:not(.o){background:var(--acc);border-color:var(--acc)}
+.bar{height:7px;border-radius:9px}
+.bar i{background:var(--acc);border-radius:9px}
+.tag{font-weight:500}
+table th{font-weight:500;color:var(--mute);font-size:13px}
+select,input,textarea{font-family:inherit}
+.toast{background:var(--ink);border:1px solid var(--sub);border-radius:10px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
